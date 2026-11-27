@@ -1,0 +1,6 @@
+# Einheitliche Zeilenenden (LF) im Repo und im Arbeitsordner – die Anfrage-Testdateien (.txt)
+# muessen Zeichen fuer Zeichen gleich bleiben, egal ob unter Windows oder Linux ausgecheckt.
+* text=auto eol=lf
+*.pdf binary
+*.png binary
+*.jpg binary
