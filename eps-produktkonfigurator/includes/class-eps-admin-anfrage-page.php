@@ -76,6 +76,18 @@ class EPS_Admin_Anfrage_Page {
 		$p        = array();
 		$anfrage  = null;
 		$meldung  = '';
+
+		// Einstellung: Anfrage-Postfach (Option eps_anfrage_empfaenger; Filter gleichen Namens hat Vorrang).
+		if ( isset( $_POST['eps_empfaenger_nonce'] ) && wp_verify_nonce( sanitize_key( $_POST['eps_empfaenger_nonce'] ), 'eps_anfrage_empfaenger' ) ) {
+			$neu = sanitize_email( wp_unslash( $_POST['eps_anfrage_empfaenger'] ?? '' ) );
+			if ( is_email( $neu ) ) {
+				update_option( 'eps_anfrage_empfaenger', $neu );
+				$meldung = '<div class="notice notice-success"><p>Anfrage-Postfach gespeichert: ' . esc_html( $neu ) . '</p></div>';
+			} else {
+				$meldung = '<div class="notice notice-error"><p>Bitte eine gültige E-Mail-Adresse für das Anfrage-Postfach eingeben.</p></div>';
+			}
+		}
+		$postfach = (string) get_option( 'eps_anfrage_empfaenger', get_option( 'admin_email' ) );
 		if ( isset( $_POST['eps_anfrage_nonce'] ) && wp_verify_nonce( sanitize_key( $_POST['eps_anfrage_nonce'] ), 'eps_anfrage_vorschau' ) ) {
 			$p       = wp_unslash( $_POST );
 			$anfrage = $this->anfrage_aus_formular( $p );
@@ -112,6 +124,12 @@ class EPS_Admin_Anfrage_Page {
 			<h1>Anfrage-Vorschau</h1>
 			<p>So kommt eine Anfrage aus dem Anfragekorb oder dem Anfragefeld im Anfrage-Postfach an (EPS-Anfrage, Format 1). Die EPS-Produktsuche liest sie automatisch.</p>
 			<?php echo $meldung; // phpcs:ignore WordPress.Security.EscapeOutput ?>
+			<form method="post" style="margin:12px 0 20px;padding:10px 14px;background:#fff;border:1px solid #c3c4c7;max-width:1200px">
+				<?php wp_nonce_field( 'eps_anfrage_empfaenger', 'eps_empfaenger_nonce' ); ?>
+				<label for="eps_anfrage_empfaenger"><strong>Anfrage-Postfach</strong> (hierhin gehen alle Anfragen aus dem Konfigurator):</label>
+				<input type="email" class="regular-text" id="eps_anfrage_empfaenger" name="eps_anfrage_empfaenger" value="<?php echo esc_attr( $postfach ); ?>">
+				<button class="button">Speichern</button>
+			</form>
 			<form method="post" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;max-width:1200px">
 				<?php wp_nonce_field( 'eps_anfrage_vorschau', 'eps_anfrage_nonce' ); ?>
 				<div>

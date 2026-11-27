@@ -46,6 +46,22 @@ class EPS_Anfrage {
 		'ust_id'     => 'USt-IdNr.',
 	);
 
+	/** Englische Feldnamen für das Formular (der Textblock bleibt immer deutsch, Format 1). */
+	const KUNDENFELDER_EN = array(
+		'firma'      => 'Company',
+		'rechtsform' => 'Legal form',
+		'anrede'     => 'Salutation',
+		'vorname'    => 'First name',
+		'nachname'   => 'Last name',
+		'email'      => 'E-mail',
+		'telefon'    => 'Phone',
+		'strasse'    => 'Street',
+		'plz'        => 'Postcode',
+		'ort'        => 'City',
+		'land'       => 'Country',
+		'ust_id'     => 'VAT ID',
+	);
+
 	/**
 	 * Neue Anfrage aus Formulardaten: füllt Anfrage-Nr., Zeitpunkt und Standardwerte.
 	 *
@@ -116,17 +132,18 @@ class EPS_Anfrage {
 	 *
 	 * @return string[] Fehlermeldungen für das Formular.
 	 */
-	public static function pruefen( array $d ) {
+	public static function pruefen( array $d, $sprache = 'de' ) {
+		$en     = 'en' === $sprache;
 		$fehler = array();
 		$email  = $d['kunde']['email'] ?? '';
 		if ( ! filter_var( $email, FILTER_VALIDATE_EMAIL ) ) {
-			$fehler[] = 'Bitte eine gültige E-Mail-Adresse angeben.';
+			$fehler['email'] = $en ? 'Please enter a valid e-mail address.' : 'Bitte eine gültige E-Mail-Adresse angeben.';
 		}
 		if ( empty( $d['positionen'] ) && '' === trim( (string) ( $d['nachricht'] ?? '' ) ) ) {
-			$fehler[] = 'Bitte einen Artikel auswählen oder Ihre Anfrage beschreiben.';
+			$fehler['nachricht'] = $en ? 'Please select a product or describe your request.' : 'Bitte einen Artikel auswählen oder Ihre Anfrage beschreiben.';
 		}
 		if ( empty( $d['datenschutz'] ) ) {
-			$fehler[] = 'Bitte der Datenschutzerklärung zustimmen.';
+			$fehler['datenschutz'] = $en ? 'Please accept the privacy policy.' : 'Bitte der Datenschutzerklärung zustimmen.';
 		}
 		return $fehler;
 	}

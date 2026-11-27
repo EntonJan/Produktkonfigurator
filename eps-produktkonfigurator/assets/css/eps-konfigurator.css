@@ -69,3 +69,25 @@
 .eps-k-badge-system { background: #fff1de; color: var(--eps-k-warn); }
 .eps-k-empty { color: var(--eps-k-muted); }
 .eps-k-stand { color: var(--eps-k-muted); font-size: .8em; margin-top: 18px; }
+
+/* Anfragekorb und Formular */
+.eps-k-head-right { display: flex; align-items: center; gap: 10px; }
+.eps-k-basket-btn { font: inherit; font-size: .9em; border: 1px solid var(--eps-k-line); background: #fff; border-radius: 6px; padding: 4px 12px; cursor: pointer; }
+.eps-k-basket-btn.has-items { border-color: var(--eps-k-accent); color: var(--eps-k-accent); font-weight: 600; }
+.eps-k-add { font: inherit; font-size: 1em; margin-left: auto; border: 1px solid var(--eps-k-accent); background: #fff; color: var(--eps-k-accent); border-radius: 6px; padding: 2px 10px; cursor: pointer; }
+.eps-k-add.is-added { background: var(--eps-k-accent-soft); border-color: transparent; }
+.eps-k-card-foot { align-items: center; }
+.eps-k-advice { margin-top: 18px; color: var(--eps-k-muted); }
+.eps-k-basket-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.eps-k-basket-info { flex: 1 1 260px; }
+.eps-k-qty { display: flex; align-items: center; gap: 6px; }
+.eps-k-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.eps-k-summary { margin: 0 0 16px; padding-left: 20px; }
+.eps-k-form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px 16px; margin-bottom: 12px; }
+.eps-k-form-field { display: block; margin-bottom: 12px; }
+.eps-k-form textarea { width: 100%; resize: vertical; }
+.eps-k-privacy { margin: 8px 0 14px; }
+.eps-k-hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; opacity: 0; }
+.eps-k-errors { background: #fdecea; border-left: 4px solid #b3261e; padding: 6px 12px; margin: 10px 0; }
+.eps-k-errors p { margin: 4px 0; }
+.eps-k-done { background: #e6f4ea; border-radius: 8px; padding: 16px 18px; }

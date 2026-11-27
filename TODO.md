@@ -87,7 +87,7 @@ Priorität: **P1** = falsches Ergebnis oder Datenverlust · **P2** = stört / ba
   - Der Mailtext beginnt immer mit „Neue Anfrage über die Homepage“, auch bei Anfragen aus dem
     Konfigurator.
   - `betreff()` ergibt bei leerer oder unbekannter Quelle „über den Homepage“.
-- [ ] **P2 – `sprache = en` wirkt nicht.** Fehlermeldungen von `pruefen()`, Betreff und Mailtext sind nur
+- [x] **P2 – `sprache = en` wirkt nicht.** Fehlermeldungen von `pruefen()`, Betreff und Mailtext sind nur
   deutsch. Für die Mail an EPS ist das in Ordnung; die Meldungen im Formular müssen aber zweisprachig
   sein.
 
@@ -158,25 +158,25 @@ Priorität: **P1** = falsches Ergebnis oder Datenverlust · **P2** = stört / ba
   Zusätzlich die Eingabe nach Name erlauben (z. B. „Wasserkühlung“ → 1).
 
 ### Anfragekorb
-- [ ] **P1 – Korb im Frontend:**
+- [x] **P1 – Korb im Frontend:**
   - „Zur Anfrage hinzufügen“ in der Trefferliste.
   - Menge ändern und entfernen.
   - Inhalt im `localStorage`, ohne Login.
   - Zähler im Kopfbereich.
-- [ ] **P1 – Anfrageformular:**
+- [x] **P1 – Anfrageformular:**
   - Kundenfelder wie in `EPS_Anfrage::KUNDENFELDER`, Wunschtermin, Nachricht, Datenschutz-Checkbox mit
     Link.
   - Versand über REST oder `admin-post.php` mit Nonce.
   - Antwort mit Anfrage-Nr. und Bestätigung.
-- [ ] **P1 – Spamschutz für das öffentliche Formular:** Honeypot-Feld, Zeitsperre und Rate-Limit pro IP.
+- [x] **P1 – Spamschutz für das öffentliche Formular:** Honeypot-Feld, Zeitsperre und Rate-Limit pro IP.
   Kein CAPTCHA-Zwang, aber vorbereitet.
-- [ ] **P2 – Aktuelle Suche mitschicken.** `suche.text`, `suche.geraetetyp` und `suche.filter` automatisch
+- [x] **P2 – Aktuelle Suche mitschicken.** `suche.text`, `suche.geraetetyp` und `suche.filter` automatisch
   aus dem Zustand des Konfigurators übernehmen. Das Format ist vorhanden, wird heute aber nur aus dem
   Admin-Formular befüllt.
 - [ ] **P2 – Eingangsbestätigung an den Kunden** (DE/EN), mit Anfrage-Nr. und ohne JSON-Anhang.
-- [ ] **P2 – Einstellungsseite:** Empfänger `eps_anfrage_empfaenger` und Absender. Die Option wird heute
+- [x] **P2 – Einstellungsseite:** Empfänger `eps_anfrage_empfaenger` und Absender. Die Option wird heute
   gelesen, aber nirgends gesetzt.
-- [ ] **P3 – „Mit Beratung fortfahren“:** ein Weg ohne Artikel zu einer reinen Textanfrage (Quelle
+- [x] **P3 – „Mit Beratung fortfahren“:** ein Weg ohne Artikel zu einer reinen Textanfrage (Quelle
   `anfrageformular`).
 
 ### V/A/W-Schnellsuche
@@ -184,7 +184,7 @@ Priorität: **P1** = falsches Ergebnis oder Datenverlust · **P2** = stört / ba
   Kunden-Oberfläche mit `internal: false`:
   - keine Kategorie „knapp darunter“
   - „System auf Anfrage“ statt parallel/seriell
-- [ ] **P2 – Treffer der Schnellsuche direkt in den Anfragekorb übernehmen.**
+- [x] **P2 – Treffer der Schnellsuche direkt in den Anfragekorb übernehmen.**
 - [ ] **P2 – Restliche Werte übernehmen.** „In Filter übernehmen“ setzt nur U/I/P und den Gerätetyp.
   Bauform, bidirektional und Netzrückspeisung erkennt die Suche bereits; sie sollten auch die passenden
   Filter setzen.
@@ -210,6 +210,13 @@ Priorität: **P1** = falsches Ergebnis oder Datenverlust · **P2** = stört / ba
   neben der Produktliste).
 
 ---
+
+### Offen nach dem Anfragekorb (27.11.2026)
+- [ ] **P1 – Echten Versand einmal testen.** Die Docker-Umgebung hat keinen Mailserver; Validierung, Spamschutz und
+  Formular sind geprüft, der erfolgreiche Versand noch nicht (z. B. mit WP Mail SMTP oder auf der echten Seite).
+- [ ] **P2 – Datenschutzseite in WordPress festlegen** (Einstellungen → Datenschutz), dann erscheint der Link im Formular.
+- [ ] **P2 – Eingangsbestätigung an den Kunden** – bewusst noch nicht: Mails an frei eingegebene Adressen sind ein
+  Spam-Risiko; erst mit echtem Mailversand und Rate-Limit-Erfahrung.
 
 ### Neu durch die Umstellung auf den SelectLine-Export (27.11.2026)
 - [ ] **P1 – Datenblatt-Links fehlen.** Der Shop lieferte `pdf_url`; der Export hat keine. Kommt mit

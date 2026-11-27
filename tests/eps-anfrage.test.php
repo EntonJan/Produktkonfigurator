@@ -49,6 +49,8 @@ $ok( 'Zeile1 Zeile2' === $neu['kunde']['firma'], 'Zeilenumbruch im Feld wird Lee
 $ok( "Hallo\n– Ende –\nTschüss" === $neu['nachricht'], 'Kundentext beendet den Block nicht' );
 $ok( array() === EPS_Anfrage::pruefen( $neu ), 'Prüfung: gültige Anfrage' );
 $ok( 3 === count( EPS_Anfrage::pruefen( array( 'kunde' => array( 'email' => 'x' ) ) ) ), 'Prüfung: drei Fehler bei leerer Anfrage' );
+$en = EPS_Anfrage::pruefen( array( 'kunde' => array( 'email' => 'x' ) ), 'en' );
+$ok( 3 === count( $en ) && 0 === strpos( $en['email'], 'Please' ), 'Prüfung: Meldungen auf Englisch' );
 $ok( 'Anfrage über die Homepage – Zeile1 Zeile2 (' . $neu['anfrage_nr'] . ')' === EPS_Anfrage::betreff( $neu ), 'Betreff' );
 
 echo $fehler ? "\n$fehler FEHLER\n" : "\nAlle Prüfungen bestanden.\n";

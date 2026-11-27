@@ -5,6 +5,10 @@
  * danach nur die Filter, die für diesen Gerätetyp gelten und Daten haben, plus Trefferliste.
  * Filterlogik: window.EPSFilter (eps-filter.js), Schnellsuche: window.EPSQuickSearch.
  *
+ * Anfragekorb: „Zur Anfrage“ an jedem Treffer, Korb im localStorage (nur Bestellnummer + Menge), Formular mit
+ * Kontaktdaten → POST eps/v1/anfrage (EPS-Anfrage Format 1, Mail an das Anfrage-Postfach). „Mit Beratung fortfahren“
+ * führt ohne Gerät direkt zum Formular.
+ *
  * Regeln (wie CLAUDE.md): Eingaben werden nie automatisch geändert – passt eine Auswahl nicht mehr,
  * erscheint „Keine Geräte für diese Kombination“. Filter aus der Schnellsuche nur auf Klick.
  * Alle Texte zweisprachig (DE/EN), Umschaltung oben rechts; Eingaben bleiben dabei erhalten.
@@ -49,7 +53,34 @@
 			cat_larger: 'passt (größer)',
 			cat_system: 'Systemlösung auf Anfrage',
 			loadError: 'Die Produktdaten konnten nicht geladen werden. Bitte später erneut versuchen.',
-			stand: 'Datenstand {d}'
+			stand: 'Datenstand {d}',
+			add: 'Zur Anfrage',
+			added: 'In der Anfrage ✓',
+			basketBtn: 'Anfrage ({n})',
+			basketTitle: 'Ihre Anfrage',
+			basketEmpty: 'Noch keine Geräte in der Anfrage. Sie können uns Ihre Anforderung auch ohne Gerät beschreiben.',
+			qty: 'Menge',
+			remove: 'Entfernen',
+			continueSearch: 'Weiter suchen',
+			toForm: 'Anfrage abschicken',
+			advice: 'Mit Beratung fortfahren',
+			adviceText: 'Kein passendes Gerät dabei? Beschreiben Sie uns Ihre Anforderung – wir beraten Sie individuell.',
+			formTitle: 'Ihre Kontaktdaten',
+			formPositions: 'Angefragte Geräte',
+			formNone: 'Keine Geräte ausgewählt – bitte beschreiben Sie Ihre Anforderung im Nachrichtenfeld.',
+			wish: 'Wunschtermin',
+			wishPlaceholder: 'z. B. ASAP, KW 12, 31.03.',
+			message: 'Nachricht',
+			messagePlaceholder: 'Anwendung, besondere Anforderungen, Stückzahl …',
+			privacy: 'Ich stimme zu, dass meine Angaben zur Bearbeitung der Anfrage gespeichert und verwendet werden.',
+			privacyLink: 'Datenschutzerklärung',
+			required: 'Pflichtfeld',
+			send: 'Anfrage senden',
+			sending: 'Wird gesendet …',
+			back: 'Zurück',
+			thanks: 'Vielen Dank! Ihre Anfrage {nr} ist bei uns eingegangen. Wir melden uns schnellstmöglich bei Ihnen.',
+			newSearch: 'Neue Suche',
+			sendError: 'Die Anfrage konnte nicht gesendet werden.'
 		},
 		en: {
 			title: 'Product configurator',
@@ -87,11 +118,57 @@
 			cat_larger: 'fits (larger)',
 			cat_system: 'System solution on request',
 			loadError: 'The product data could not be loaded. Please try again later.',
-			stand: 'Data as of {d}'
+			stand: 'Data as of {d}',
+			add: 'Add to request',
+			added: 'In request ✓',
+			basketBtn: 'Request ({n})',
+			basketTitle: 'Your request',
+			basketEmpty: 'No devices in your request yet. You can also describe your requirements without choosing a device.',
+			qty: 'Qty',
+			remove: 'Remove',
+			continueSearch: 'Continue searching',
+			toForm: 'Send request',
+			advice: 'Continue with consultation',
+			adviceText: 'Nothing suitable? Describe your requirements – we will advise you individually.',
+			formTitle: 'Your contact details',
+			formPositions: 'Requested devices',
+			formNone: 'No devices selected – please describe your requirements in the message field.',
+			wish: 'Requested date',
+			wishPlaceholder: 'e.g. ASAP, week 12, 31 March',
+			message: 'Message',
+			messagePlaceholder: 'Application, special requirements, quantity …',
+			privacy: 'I agree that my details are stored and used to process this request.',
+			privacyLink: 'Privacy policy',
+			required: 'required',
+			send: 'Send request',
+			sending: 'Sending …',
+			back: 'Back',
+			thanks: 'Thank you! We have received your request {nr} and will get back to you as soon as possible.',
+			newSearch: 'New search',
+			sendError: 'Your request could not be sent.'
 		}
 	};
 	var PAGE = 25;
 	var QS_ROWS = 8;
+	var STORE = 'eps_anfragekorb';
+
+	// Anfragekorb im Browser merken (nur Bestellnummer + Menge). localStorage kann fehlen oder gesperrt sein.
+	function loadBasket() {
+		try {
+			var b = JSON.parse( window.localStorage.getItem( STORE ) || '[]' );
+			return Array.isArray( b ) ? b.filter( function ( x ) {
+				return x && typeof x.sku === 'string';
+			} ) : [];
+		} catch ( e ) {
+			return [];
+		}
+	}
+
+	function saveBasket( basket ) {
+		try {
+			window.localStorage.setItem( STORE, JSON.stringify( basket ) );
+		} catch ( e ) { /* ohne Speicher bleibt der Korb nur bis zum Neuladen */ }
+	}
 
 	// ------------------------------------------------------------ Hilfen
 
@@ -148,8 +225,47 @@
 		this.qsText = '';
 		this.limit = PAGE;
 		this.fields = {};     // DOM-Referenzen der aktuell angezeigten Filter
+		this.view = 'search'; // search | basket | form | done
+		this.form = { kunde: {}, wunschtermin: '', nachricht: '', datenschutz: false };
+		this.bySku = {};
+		var self = this;
+		this.devices.forEach( function ( d ) {
+			self.bySku[ d.sku ] = d;
+		} );
+		this.basket = loadBasket().filter( function ( x ) {
+			return self.bySku[ x.sku ];
+		} );
 		this.render();
 	}
+
+	App.prototype.inBasket = function ( sku ) {
+		return this.basket.some( function ( x ) {
+			return x.sku === sku;
+		} );
+	};
+
+	App.prototype.addToBasket = function ( sku ) {
+		if ( ! this.inBasket( sku ) ) {
+			this.basket.push( { sku: sku, qty: 1 } );
+			saveBasket( this.basket );
+		}
+		this.updateBasketButton();
+	};
+
+	App.prototype.updateBasketButton = function () {
+		if ( this.basketButton ) {
+			this.basketButton.textContent = this.t( 'basketBtn', { n: this.basket.length } );
+			this.basketButton.classList.toggle( 'has-items', this.basket.length > 0 );
+		}
+	};
+
+	App.prototype.show = function ( view ) {
+		this.view = view;
+		this.renderMain();
+		if ( this.root.scrollIntoView && view !== 'search' ) {
+			this.root.scrollIntoView( { behavior: 'smooth', block: 'start' } );
+		}
+	};
 
 	App.prototype.t = function ( key, vars ) {
 		return fill( T[ this.lang ][ key ] || key, vars );
@@ -252,9 +368,13 @@
 				} );
 			} ) );
 
+		this.basketButton = el( 'button', { type: 'button', class: 'eps-k-basket-btn', onclick: function () {
+			self.show( self.view === 'basket' ? 'search' : 'basket' );
+		} } );
+		this.updateBasketButton();
 		this.root.appendChild( el( 'div', { class: 'eps-k-head' }, [
 			el( 'h2', { class: 'eps-k-title', text: this.t( 'title' ) } ),
-			langSwitch
+			el( 'div', { class: 'eps-k-head-right' }, [ this.basketButton, langSwitch ] )
 		] ) );
 		this.root.appendChild( this.renderQuickSearch() );
 		this.main = el( 'div', { class: 'eps-k-main' } );
@@ -271,7 +391,13 @@
 	App.prototype.renderMain = function () {
 		this.main.innerHTML = '';
 		this.fields = {};
-		if ( this.type ) {
+		if ( this.view === 'basket' ) {
+			this.renderBasket();
+		} else if ( this.view === 'form' ) {
+			this.renderForm();
+		} else if ( this.view === 'done' ) {
+			this.renderDone();
+		} else if ( this.type ) {
 			this.renderFilters();
 		} else {
 			this.renderTypeTiles();
@@ -303,6 +429,18 @@
 		} );
 		this.main.appendChild( el( 'h3', { class: 'eps-k-step', text: this.t( 'step1' ) } ) );
 		this.main.appendChild( el( 'div', { class: 'eps-k-tiles' }, tiles ) );
+		this.main.appendChild( this.adviceBox() );
+	};
+
+	/** „Mit Beratung fortfahren“: direkt zum Formular, auch ohne Gerät. */
+	App.prototype.adviceBox = function () {
+		var self = this;
+		return el( 'p', { class: 'eps-k-advice' }, [
+			this.t( 'adviceText' ) + ' ',
+			el( 'button', { type: 'button', class: 'eps-k-link', text: this.t( 'advice' ), onclick: function () {
+				self.show( 'form' );
+			} } )
+		] );
 	};
 
 	// ---- Schritt 2: Filter + Treffer
@@ -525,6 +663,7 @@
 		box.appendChild( el( 'h3', { class: 'eps-k-step eps-k-count-head', text: this.t( 'results', { n: list.length } ) } ) );
 		if ( ! list.length ) {
 			box.appendChild( el( 'p', { class: 'eps-k-empty', text: this.t( 'resultsNone' ) } ) );
+			box.appendChild( this.adviceBox() );
 			return;
 		}
 		var ul = el( 'ul', { class: 'eps-k-list' } );
@@ -574,12 +713,240 @@
 		if ( m.shop_url ) {
 			links.push( el( 'a', { href: m.shop_url, target: '_blank', rel: 'noopener', text: this.t( 'shop' ) } ) );
 		}
+		var self = this;
+		var drin = this.inBasket( d.sku );
+		var add = el( 'button', {
+			type: 'button',
+			class: 'eps-k-add' + ( drin ? ' is-added' : '' ),
+			'data-sku': d.sku,
+			text: this.t( drin ? 'added' : 'add' ),
+			onclick: function ( e ) {
+				self.addToBasket( d.sku );
+				e.target.textContent = self.t( 'added' );
+				e.target.classList.add( 'is-added' );
+			}
+		} );
 		return el( 'li', { class: 'eps-k-card' }, [
 			badge ? el( 'span', { class: 'eps-k-badge eps-k-badge-' + badge.cls, text: badge.text } ) : null,
 			el( 'div', { class: 'eps-k-card-name', text: this.deviceName( d ) } ),
 			el( 'div', { class: 'eps-k-card-spec', text: this.specLine( d ) } ),
-			el( 'div', { class: 'eps-k-card-foot' }, [ el( 'span', { class: 'eps-k-sku', text: d.sku } ) ].concat( links ) )
+			el( 'div', { class: 'eps-k-card-foot' }, [ el( 'span', { class: 'eps-k-sku', text: d.sku } ) ].concat( links ).concat( [ add ] ) )
 		] );
+	};
+
+	// ---- Anfragekorb, Formular, Bestätigung
+
+	App.prototype.renderBasket = function () {
+		var self = this;
+		this.main.appendChild( el( 'h3', { class: 'eps-k-step', text: this.t( 'basketTitle' ) } ) );
+		if ( ! this.basket.length ) {
+			this.main.appendChild( el( 'p', { class: 'eps-k-empty', text: this.t( 'basketEmpty' ) } ) );
+		} else {
+			var ul = el( 'ul', { class: 'eps-k-list eps-k-basket' } );
+			this.basket.forEach( function ( item ) {
+				var d = self.bySku[ item.sku ];
+				ul.appendChild( el( 'li', { class: 'eps-k-card eps-k-basket-row' }, [
+					el( 'div', { class: 'eps-k-basket-info' }, [
+						el( 'div', { class: 'eps-k-card-name', text: self.deviceName( d ) } ),
+						el( 'div', { class: 'eps-k-card-spec', text: self.specLine( d ) } ),
+						el( 'span', { class: 'eps-k-sku', text: d.sku } )
+					] ),
+					el( 'label', { class: 'eps-k-qty' }, [ self.t( 'qty' ) + ' ', el( 'input', {
+						type: 'number', min: '1', max: '999', class: 'eps-k-num', value: String( item.qty ),
+						oninput: function ( e ) {
+							var n = parseInt( e.target.value, 10 );
+							item.qty = n > 0 ? Math.min( n, 999 ) : 1;
+							saveBasket( self.basket );
+						}
+					} ) ] ),
+					el( 'button', { type: 'button', class: 'eps-k-link', text: self.t( 'remove' ), onclick: function () {
+						self.basket = self.basket.filter( function ( x ) {
+							return x.sku !== item.sku;
+						} );
+						saveBasket( self.basket );
+						self.updateBasketButton();
+						self.renderMain();
+					} } )
+				] ) );
+			} );
+			this.main.appendChild( ul );
+		}
+		this.main.appendChild( el( 'div', { class: 'eps-k-actions' }, [
+			el( 'button', { type: 'button', class: 'eps-k-more', text: this.t( 'continueSearch' ), onclick: function () {
+				self.show( 'search' );
+			} } ),
+			el( 'button', { type: 'button', class: 'eps-k-btn', text: this.basket.length ? this.t( 'toForm' ) : this.t( 'advice' ), onclick: function () {
+				self.show( 'form' );
+			} } )
+		] ) );
+	};
+
+	/** Aktuelle Suche für die Anfrage (Gerätetyp, Freitext, aktive Filter lesbar). */
+	App.prototype.searchSummary = function () {
+		var self = this;
+		var filter = {};
+		var active = this.active();
+		Object.keys( active ).forEach( function ( key ) {
+			var def = self.registry[ key ];
+			var s = active[ key ];
+			if ( def.type === 'slider' ) {
+				var r = self.raw[ key ];
+				filter[ key ] = ( String( r.from || '' ).trim() || '…' ) + '-' + ( String( r.to || '' ).trim() || '…' ) + ( def.unit ? ' ' + def.unit : '' );
+			} else if ( def.type === 'dropdown' ) {
+				filter[ key ] = s.value;
+			} else if ( def.type === 'boolean' ) {
+				filter[ key ] = true;
+			} else if ( def.type === 'text' ) {
+				filter[ key ] = s.numbers.map( String );
+			} else if ( def.type === 'multiselect' ) {
+				filter[ key ] = s.values;
+			}
+		} );
+		return { text: this.qsText.trim(), geraetetyp: this.type, filter: filter };
+	};
+
+	App.prototype.renderForm = function () {
+		var self = this;
+		var f = this.form;
+		var cfg = this.data.anfrage || { felder: [] };
+		var errorBox = el( 'div', { class: 'eps-k-errors', role: 'alert', hidden: true } );
+		var shownAt = Math.floor( Date.now() / 1000 );
+
+		this.main.appendChild( el( 'h3', { class: 'eps-k-step', text: this.t( 'formPositions' ) } ) );
+		if ( this.basket.length ) {
+			this.main.appendChild( el( 'ul', { class: 'eps-k-summary' }, this.basket.map( function ( item ) {
+				return el( 'li', { text: item.qty + ' × ' + self.deviceName( self.bySku[ item.sku ] ) + ' (' + item.sku + ')' } );
+			} ) ) );
+		} else {
+			this.main.appendChild( el( 'p', { class: 'eps-k-help', text: this.t( 'formNone' ) } ) );
+		}
+
+		var input = function ( key, label, opts ) {
+			opts = opts || {};
+			var attrs = {
+				type: opts.type || 'text',
+				class: 'eps-k-text',
+				name: key,
+				value: f.kunde[ key ] || '',
+				autocomplete: opts.auto || null,
+				required: !! opts.required,
+				oninput: function ( e ) {
+					f.kunde[ key ] = e.target.value;
+				}
+			};
+			return el( 'label', { class: 'eps-k-form-field' }, [
+				el( 'span', { class: 'eps-k-label', text: label + ( opts.required ? ' *' : '' ) } ),
+				el( 'input', attrs )
+			] );
+		};
+		var auto = { vorname: 'given-name', nachname: 'family-name', email: 'email', telefon: 'tel', firma: 'organization',
+			strasse: 'street-address', plz: 'postal-code', ort: 'address-level2', land: 'country-name' };
+		var grid = el( 'div', { class: 'eps-k-form-grid' }, cfg.felder.map( function ( fd ) {
+			return input( fd.key, self.label( fd ), { required: fd.key === 'email', type: fd.key === 'email' ? 'email' : ( fd.key === 'telefon' ? 'tel' : 'text' ), auto: auto[ fd.key ] } );
+		} ) );
+
+		var wish = el( 'input', { type: 'text', class: 'eps-k-text', value: f.wunschtermin, placeholder: this.t( 'wishPlaceholder' ), oninput: function ( e ) {
+			f.wunschtermin = e.target.value;
+		} } );
+		var msg = el( 'textarea', { class: 'eps-k-text', rows: '5', placeholder: this.t( 'messagePlaceholder' ), required: ! this.basket.length, oninput: function ( e ) {
+			f.nachricht = e.target.value;
+		} } );
+		msg.value = f.nachricht;
+		var privacy = el( 'input', { type: 'checkbox', checked: f.datenschutz, onchange: function ( e ) {
+			f.datenschutz = e.target.checked;
+		} } );
+		// Honeypot: für Menschen unsichtbar, Bots füllen es aus.
+		var trap = el( 'input', { type: 'text', name: 'website', tabindex: '-1', autocomplete: 'off', class: 'eps-k-hp', 'aria-hidden': 'true' } );
+		var sendBtn = el( 'button', { type: 'submit', class: 'eps-k-btn', text: this.t( 'send' ) } );
+
+		var form = el( 'form', { class: 'eps-k-form', novalidate: true, onsubmit: function ( e ) {
+			e.preventDefault();
+			self.submit( { t: shownAt, website: trap.value }, sendBtn, errorBox );
+		} }, [
+			el( 'h3', { class: 'eps-k-step', text: this.t( 'formTitle' ) } ),
+			grid,
+			el( 'label', { class: 'eps-k-form-field' }, [ el( 'span', { class: 'eps-k-label', text: this.t( 'wish' ) } ), wish ] ),
+			el( 'label', { class: 'eps-k-form-field' }, [ el( 'span', { class: 'eps-k-label', text: this.t( 'message' ) + ( this.basket.length ? '' : ' *' ) } ), msg ] ),
+			el( 'label', { class: 'eps-k-check eps-k-privacy' }, [
+				privacy, ' ' + this.t( 'privacy' ) + ' * ',
+				cfg.datenschutz ? el( 'a', { href: cfg.datenschutz, target: '_blank', rel: 'noopener', text: '(' + this.t( 'privacyLink' ) + ')' } ) : null
+			] ),
+			trap,
+			errorBox,
+			el( 'div', { class: 'eps-k-actions' }, [
+				el( 'button', { type: 'button', class: 'eps-k-more', text: this.t( 'back' ), onclick: function () {
+					self.show( self.basket.length ? 'basket' : 'search' );
+				} } ),
+				sendBtn
+			] ),
+			el( 'p', { class: 'eps-k-help', text: '* ' + this.t( 'required' ) } )
+		] );
+		this.main.appendChild( form );
+	};
+
+	App.prototype.submit = function ( extra, button, errorBox ) {
+		var self = this;
+		var cfg = this.data.anfrage || {};
+		var body = {
+			sprache: this.lang,
+			positionen: this.basket.map( function ( x ) {
+				return { bestellnummer: x.sku, menge: x.qty };
+			} ),
+			kunde: this.form.kunde,
+			wunschtermin: this.form.wunschtermin,
+			nachricht: this.form.nachricht,
+			datenschutz: this.form.datenschutz,
+			suche: this.searchSummary(),
+			website: extra.website,
+			t: extra.t
+		};
+		button.disabled = true;
+		button.textContent = this.t( 'sending' );
+		errorBox.hidden = true;
+		fetch( cfg.api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify( body ), credentials: 'omit' } )
+			.then( function ( r ) {
+				return r.json().catch( function () {
+					return { ok: false };
+				} );
+			} )
+			.then( function ( res ) {
+				if ( res && res.ok ) {
+					self.lastNr = res.anfrage_nr;
+					self.basket = [];
+					saveBasket( self.basket );
+					self.form = { kunde: {}, wunschtermin: '', nachricht: '', datenschutz: false };
+					self.updateBasketButton();
+					self.show( 'done' );
+					return;
+				}
+				var msgs = res && res.fehler ? Object.keys( res.fehler ).map( function ( k ) {
+					return res.fehler[ k ];
+				} ) : [ self.t( 'sendError' ) ];
+				errorBox.innerHTML = '';
+				msgs.forEach( function ( m ) {
+					errorBox.appendChild( el( 'p', { text: m } ) );
+				} );
+				errorBox.hidden = false;
+				button.disabled = false;
+				button.textContent = self.t( 'send' );
+			} )
+			.catch( function () {
+				errorBox.innerHTML = '';
+				errorBox.appendChild( el( 'p', { text: self.t( 'sendError' ) } ) );
+				errorBox.hidden = false;
+				button.disabled = false;
+				button.textContent = self.t( 'send' );
+			} );
+	};
+
+	App.prototype.renderDone = function () {
+		var self = this;
+		this.main.appendChild( el( 'div', { class: 'eps-k-done' }, [
+			el( 'p', { text: this.t( 'thanks', { nr: this.lastNr || '' } ) } ),
+			el( 'button', { type: 'button', class: 'eps-k-btn', text: this.t( 'newSearch' ), onclick: function () {
+				self.show( 'search' );
+			} } )
+		] ) );
 	};
 
 	// ---- Schnellsuche (Kundenmodus)
@@ -647,6 +1014,7 @@
 			}
 		} );
 		this.limit = PAGE;
+		this.view = 'search';
 		this.renderMain();
 		if ( ! this.type ) {
 			this.main.insertBefore( el( 'p', { class: 'eps-k-notice', text: this.t( 'qsNoType' ) } ), this.main.firstChild );

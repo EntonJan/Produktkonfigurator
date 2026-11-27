@@ -12,6 +12,7 @@ require __DIR__ . '/../eps-produktkonfigurator/includes/class-eps-filter.php';
 require __DIR__ . '/../eps-produktkonfigurator/includes/mock-devices.php';
 require __DIR__ . '/../eps-produktkonfigurator/includes/data-devices.php';
 require __DIR__ . '/../eps-produktkonfigurator/includes/options-catalog.php';
+require __DIR__ . '/../eps-produktkonfigurator/includes/class-eps-anfrage.php';
 require __DIR__ . '/../eps-produktkonfigurator/includes/class-eps-frontend.php';
 
 $fehler = 0;
@@ -107,6 +108,28 @@ $ok( 6 === count( $daten['registry']['device_type']['options'] ) && '' !== $date
 $ok( 69 === count( $daten['optionen'] ), 'Frontend: Optionskatalog 69' );
 $meta = (array) $daten['geraete'][0]['meta'];
 $ok( isset( $meta['pdf_url'] ) && ! isset( $meta['texts'] ) && ! isset( $meta['source'] ), 'Frontend: meta ohne interne Felder' );
+
+// Anfrage aus dem Frontend: nur bekannte Bestellnummern, Name aus den Gerätedaten, Filter nur mit Registry-Keys
+function sanitize_text_field( $s ) { return trim( strip_tags( (string) $s ) ); }
+function sanitize_textarea_field( $s ) { return trim( strip_tags( (string) $s ) ); }
+$gueltig = array_values( array_filter( eps_get_source_devices(), function ( $d ) {
+	return $d->is_valid();
+} ) )[0];
+$a = EPS_Frontend::anfrage_aus_eingabe(
+	array(
+		'positionen' => array( array( 'bestellnummer' => $gueltig->sku, 'menge' => 2 ), array( 'bestellnummer' => 'GIBTSNICHT', 'menge' => 1 ), array( 'bestellnummer' => 'NT-9901' ) ),
+		'kunde'      => array( 'email' => 'test@example.com', 'firma' => '<b>TEST</b> GmbH', 'unbekannt' => 'x' ),
+		'suche'      => array( 'text' => '48V 20A', 'geraetetyp' => 'ac_dc', 'filter' => array( 'output_voltage' => '0-60 V', 'quatsch' => 1, 'operating_modes' => array( 'cv' ) ) ),
+		'datenschutz' => true,
+	),
+	'de'
+);
+$ok( 1 === count( $a['positionen'] ) && $gueltig->name_de === $a['positionen'][0]['name'] && 2 === $a['positionen'][0]['menge'], 'Frontend-Anfrage: nur gültige, bekannte Geräte' );
+$ok( 'TEST GmbH' === $a['kunde']['firma'] && ! isset( $a['kunde']['unbekannt'] ), 'Frontend-Anfrage: Kundenfelder bereinigt' );
+$ok( array( 'operating_modes', 'output_voltage' ) === array_keys( array_intersect_key( $a['suche']['filter'], array_flip( array( 'output_voltage', 'operating_modes' ) ) ) ) || 2 === count( $a['suche']['filter'] ), 'Frontend-Anfrage: unbekannte Filter verworfen' );
+$ok( 'produktkonfigurator' === $a['quelle'] && array() === EPS_Anfrage::pruefen( $a ), 'Frontend-Anfrage: Quelle Konfigurator, gültig' );
+$ohne = EPS_Frontend::anfrage_aus_eingabe( array( 'kunde' => array( 'email' => 'a@b.de' ), 'nachricht' => 'Bitte Beratung', 'datenschutz' => true ), 'en' );
+$ok( 'anfrageformular' === $ohne['quelle'] && 'en' === $ohne['sprache'], 'Frontend-Anfrage ohne Gerät: Quelle Anfrageformular' );
 
 echo $fehler ? "\n$fehler FEHLER\n" : "\nAlle Prüfungen bestanden.\n";
 exit( $fehler ? 1 : 0 );

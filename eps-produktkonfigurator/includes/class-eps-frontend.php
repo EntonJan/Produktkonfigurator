@@ -34,6 +34,15 @@ class EPS_Frontend {
 	public function register_rest_route() {
 		register_rest_route(
 			self::REST_NS,
+			'/anfrage',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( $this, 'rest_anfrage' ),
+				'permission_callback' => '__return_true', // öffentliches Formular; Schutz: Honeypot, Zeitsperre, Rate-Limit
+			)
+		);
+		register_rest_route(
+			self::REST_NS,
 			'/konfigurator',
 			array(
 				'methods'             => 'GET',
@@ -96,6 +105,116 @@ class EPS_Frontend {
 		return $antwort;
 	}
 
+	/** Höchstens so viele Anfragen je IP und Stunde. */
+	const ANFRAGEN_PRO_STUNDE = 5;
+
+	/** Mindestzeit zwischen Anzeigen des Formulars und Absenden (Sekunden) – Bots sind schneller. */
+	const MINDESTZEIT = 3;
+
+	/**
+	 * REST: Anfrage aus dem Anfragekorb / „Mit Beratung fortfahren“ annehmen und als EPS-Anfrage (Format 1) mailen.
+	 *
+	 * @param WP_REST_Request $request Anfrage.
+	 * @return WP_REST_Response
+	 */
+	public function rest_anfrage( $request ) {
+		$p       = (array) $request->get_json_params();
+		$sprache = 'en' === ( $p['sprache'] ?? '' ) ? 'en' : 'de';
+		$en      = 'en' === $sprache;
+
+		// Spamschutz: verstecktes Feld muss leer bleiben, Formular nicht in Sekundenbruchteilen ausgefüllt.
+		if ( '' !== trim( (string) ( $p['website'] ?? '' ) ) || ( time() - (int) ( $p['t'] ?? 0 ) ) < self::MINDESTZEIT ) {
+			return new WP_REST_Response( array( 'ok' => false, 'fehler' => array( 'spam' => $en ? 'Please try again in a moment.' : 'Bitte versuchen Sie es gleich noch einmal.' ) ), 400 );
+		}
+		$ip_key = 'eps_anfrage_' . md5( (string) ( $_SERVER['REMOTE_ADDR'] ?? '' ) . wp_salt() ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		$anzahl = (int) get_transient( $ip_key );
+		if ( $anzahl >= self::ANFRAGEN_PRO_STUNDE ) {
+			return new WP_REST_Response( array( 'ok' => false, 'fehler' => array( 'limit' => $en ? 'Too many requests – please try again later or write to us by e-mail.' : 'Zu viele Anfragen – bitte später erneut versuchen oder uns per E-Mail schreiben.' ) ), 429 );
+		}
+
+		$anfrage = self::anfrage_aus_eingabe( $p, $sprache );
+		$fehler  = EPS_Anfrage::pruefen( $anfrage, $sprache );
+		if ( $fehler ) {
+			return new WP_REST_Response( array( 'ok' => false, 'fehler' => $fehler ), 400 );
+		}
+
+		set_transient( $ip_key, $anzahl + 1, HOUR_IN_SECONDS );
+		if ( ! EPS_Anfrage::senden( $anfrage ) ) {
+			$postfach = apply_filters( 'eps_anfrage_empfaenger', get_option( 'eps_anfrage_empfaenger', get_option( 'admin_email' ) ) );
+			return new WP_REST_Response(
+				array(
+					'ok'     => false,
+					'fehler' => array( 'senden' => ( $en ? 'Your request could not be sent. Please write to us directly: ' : 'Die Anfrage konnte nicht versendet werden. Bitte schreiben Sie uns direkt: ' ) . $postfach ),
+				),
+				500
+			);
+		}
+		return new WP_REST_Response( array( 'ok' => true, 'anfrage_nr' => $anfrage['anfrage_nr'] ), 200 );
+	}
+
+	/**
+	 * Eingabe des Formulars → EPS-Anfrage. Positionen nur mit bekannten Bestellnummern (Name kommt aus den Gerätedaten,
+	 * nicht vom Browser), Filter nur mit Registry-Schlüsseln.
+	 *
+	 * @param array  $p       JSON-Eingabe.
+	 * @param string $sprache de|en.
+	 * @return array Vollständige Anfrage (EPS_Anfrage::erstellen).
+	 */
+	public static function anfrage_aus_eingabe( array $p, $sprache ) {
+		$geraete = array();
+		foreach ( eps_get_devices() as $device ) {
+			if ( $device->is_valid() ) {
+				$geraete[ $device->sku ] = $device;
+			}
+		}
+		$positionen = array();
+		foreach ( array_slice( (array) ( $p['positionen'] ?? array() ), 0, 50 ) as $pos ) {
+			$nr = (string) ( $pos['bestellnummer'] ?? '' );
+			if ( isset( $geraete[ $nr ] ) ) {
+				$positionen[] = array(
+					'bestellnummer' => $nr,
+					'name'          => 'en' === $sprache ? $geraete[ $nr ]->name_en : $geraete[ $nr ]->name_de,
+					'menge'         => min( 999, max( 1, (int) ( $pos['menge'] ?? 1 ) ) ),
+				);
+			}
+		}
+		$kunde = array();
+		foreach ( array_keys( EPS_Anfrage::KUNDENFELDER ) as $feld ) {
+			$kunde[ $feld ] = substr( sanitize_text_field( (string) ( $p['kunde'][ $feld ] ?? '' ) ), 0, 200 );
+		}
+		$registry = eps_get_filters_config();
+		$filter   = array();
+		foreach ( (array) ( $p['suche']['filter'] ?? array() ) as $key => $wert ) {
+			if ( ! isset( $registry[ $key ] ) ) {
+				continue;
+			}
+			if ( is_array( $wert ) ) {
+				$filter[ $key ] = array_values( array_map( 'sanitize_text_field', array_map( 'strval', array_slice( $wert, 0, 20 ) ) ) );
+			} elseif ( is_bool( $wert ) ) {
+				$filter[ $key ] = $wert;
+			} else {
+				$filter[ $key ] = substr( sanitize_text_field( (string) $wert ), 0, 60 );
+			}
+		}
+		$typ = (string) ( $p['suche']['geraetetyp'] ?? '' );
+		return EPS_Anfrage::erstellen(
+			array(
+				'quelle'       => $positionen ? 'produktkonfigurator' : 'anfrageformular',
+				'sprache'      => $sprache,
+				'kunde'        => $kunde,
+				'positionen'   => $positionen,
+				'suche'        => array(
+					'text'       => substr( sanitize_text_field( (string) ( $p['suche']['text'] ?? '' ) ), 0, 200 ),
+					'geraetetyp' => isset( $registry['device_type']['options'][ $typ ] ) ? $typ : '',
+					'filter'     => $filter,
+				),
+				'wunschtermin' => substr( sanitize_text_field( (string) ( $p['wunschtermin'] ?? '' ) ), 0, 60 ),
+				'nachricht'    => substr( sanitize_textarea_field( (string) ( $p['nachricht'] ?? '' ) ), 0, 5000 ),
+				'datenschutz'  => ! empty( $p['datenschutz'] ),
+			)
+		);
+	}
+
 	/**
 	 * Daten für die Oberfläche (ohne WordPress testbar).
 	 *
@@ -147,7 +266,21 @@ class EPS_Frontend {
 			);
 		}
 
+		$felder = array();
+		foreach ( EPS_Anfrage::KUNDENFELDER as $feld => $titel ) {
+			$felder[] = array(
+				'key'      => $feld,
+				'label_de' => $titel,
+				'label_en' => EPS_Anfrage::KUNDENFELDER_EN[ $feld ],
+			);
+		}
+
 		return array(
+			'anfrage'  => array(
+				'api'         => function_exists( 'rest_url' ) ? rest_url( self::REST_NS . '/anfrage' ) : '',
+				'felder'      => $felder,
+				'datenschutz' => function_exists( 'get_privacy_policy_url' ) ? get_privacy_policy_url() : '',
+			),
 			'stand'    => eps_get_devices_stand(),
 			'registry' => $registry,
 			'optionen' => $optionen,

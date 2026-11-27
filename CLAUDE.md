@@ -54,7 +54,12 @@ Daten per REST `eps/v1/konfigurator` (nur gültige Geräte, Registry mit beiden 
 Pretty-Permalinks `/?rest_route=/eps/v1/konfigurator`). Oberfläche `assets/js/eps-konfigurator.js`: Schnellsuche
 (Kundenmodus) · Gerätetyp-Kacheln (Typen ohne Geräte „auf Anfrage“) · danach nur Filter, die laut `applies_to`
 gelten und für den Typ Daten haben (aktive bleiben immer sichtbar) · Trefferliste. DE/EN-Umschalter, Eingaben bleiben
-erhalten. Filterlogik DOM-frei in `assets/js/eps-filter.js` (gleiche Regeln wie `EPS_Filter`, Tests
+erhalten. Anfragekorb: „Zur Anfrage“ an jedem Treffer, Korb im localStorage (`eps_anfragekorb`, nur Nr. + Menge),
+Formular → POST `eps/v1/anfrage` (`EPS_Frontend::rest_anfrage`): Positionen nur mit bekannten gültigen
+Bestellnummern (Name aus den Gerätedaten), Filter nur mit Registry-Keys, Spamschutz Honeypot `website` + 3 s
+Mindestzeit + 5 Anfragen/Stunde je IP; Versand als EPS-Anfrage Format 1 an das Anfrage-Postfach (Option
+`eps_anfrage_empfaenger`, einstellbar auf der Admin-Seite „Anfrage-Vorschau“). Ohne Gerät → „Mit Beratung
+fortfahren“ (Quelle `anfrageformular`, Nachricht Pflicht). Filterlogik DOM-frei in `assets/js/eps-filter.js` (gleiche Regeln wie `EPS_Filter`, Tests
 `tests/filter.test.js`). Lokale Testseite: „Konfigurator (Test)“, http://localhost:8080/?page_id=13.
 
 ## Schnellsuche
