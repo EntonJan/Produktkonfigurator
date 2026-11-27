@@ -30,8 +30,6 @@ function eps_get_mock_devices() {
 			'voltage_max'      => 12.0,
 			'current_max'      => 2.0,
 			'power_max'        => 24.0, // 12 * 2 = 24, Leistung wäre ok, aber Spannungsbereich ist vertauscht
-			'tek_flag'         => false,
-			'application_tags' => array( 'Consumer' ),
 			'device_type'      => 'ac_dc',
 			'attributes'       => array(
 				'output_voltage'      => array( 24.0, 12.0 ),
@@ -59,8 +57,6 @@ function eps_get_mock_devices() {
 			'voltage_max'      => 48.0,
 			'current_max'      => 10.0,
 			'power_max'        => 650.0, // erwartet 48 * 10 = 480, angegeben 650 -> ca. 35% Abweichung
-			'tek_flag'         => true,
-			'application_tags' => array( 'Industrie' ),
 			'device_type'      => 'ac_dc',
 			'attributes'       => array(
 				'output_voltage'      => array( 0.0, 48.0 ),
@@ -88,8 +84,6 @@ function eps_get_mock_devices() {
 			'voltage_max'      => 12.0,
 			'current_max'      => 5.0,
 			'power_max'        => 30.0, // erwartet 12 * 5 = 60, angegeben 30 -> 50% Abweichung
-			'tek_flag'         => false,
-			'application_tags' => array( 'Automotive', 'Werkstatt' ),
 			'device_type'      => 'charger',
 			'attributes'       => array(
 				'output_voltage'      => array( 12.0, 12.0 ),

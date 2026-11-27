@@ -4,7 +4,8 @@ Stand: 27.11.2026 · Grundlage: kompletter Repo-Stand (Commit `31fda45` + nicht 
 Geprüft: `node --test tests/*.test.js` → 29/29 grün. `php tests/eps-anfrage.test.php` lief nicht, weil auf
 dem Rechner kein PHP installiert ist (nur im Docker-Container).
 
-Erledigt am 27.11.2026 (Commit „P1-Bugs …“): alle mit [x] markierten Punkte. Der Multi-Select-Filter
+Erledigt am 27.11.2026: alle mit [x] markierten Punkte (P1-Bugs, Kunden-Frontend [eps_konfigurator] mit
+Gerätetyp-Einstieg, Schnellsuche und DE/EN; Anfragekorb folgt). Der Multi-Select-Filter
 Betriebsarten ist eingebaut, hat aber noch keine Gerätedaten. Schnittstellen laufen laut Entscheidung vom 18.11.2026
 über die Optionsnummern (Options-Suche), nicht als eigener Filter.
 
@@ -34,16 +35,18 @@ Priorität: **P1** = falsches Ergebnis oder Datenverlust · **P2** = stört / ba
     `cooling`, `output_frequency`, `parallel_operation`, `function_generator`, `option_numbers`.
   - Folge: Wer einen dieser Filter einschaltet, bekommt 0 Treffer. Die Regler stehen auf 0–0.
   - Bis die Weclapp-Daten kommen, diese Filter ausgrauen und den Hinweis „noch keine Daten“ zeigen.
-- [ ] **P2 – Parallelschaltung kommt aus den falschen Feldern.** Die Shopdaten haben sie in `meta.parallel`
+- [x] **P2 – Parallelschaltung kommt aus den falschen Feldern.** Die Shopdaten haben sie in `meta.parallel`
   und `meta.parallel_max`. Der Filter `parallel_operation` liest aber `attributes`. `shop-import.py` sollte
   das Attribut befüllen (`master_slave` / `not_available`).
-- [ ] **P2 – Gerätetypen ohne Geräte.**
+- [ ] **P2 – Gerätetypen ohne Geräte.** *(Stand 27.11.: Der Shop selbst hat keine DC/DC- und keine Ladegeräte-Kategorie;
+  im Frontend sind die Kacheln deshalb „auf Anfrage“ und nicht anklickbar. Offene Frage an den Chef: Gehören die
+  EPS/MCDCR „DC Konverter“ (24 Geräte, im Shop unter AC/DC) zu DC/DC, die Batterietester EPS/BT zu Ladegeräte?)*
   - Die Shopdaten enthalten **keine DC/DC- und keine Ladegeräte** (Verteilung: 430 AC/DC, 130 AC/AC,
     123 E-Last, 65 DC/AC).
   - Wählt man diese Typen als Einstiegsfrage, gibt es immer 0 Treffer. Ladegeräte haben nur das ungültige
     Testgerät LG-9903.
   - Prüfen, ob `GERAETETYP` in `shop-import.py` die Shop-Kategorien vollständig abbildet.
-- [ ] **P2 – „Anwendungsbereich“ ist ohne Funktion.**
+- [x] **P2 – „Anwendungsbereich“ ist ohne Funktion.**
   - Kein Shopgerät hat `application_tags`. Das Dropdown zeigt nur die Tags der drei ungültigen Testgeräte
     (Consumer, Industrie, Automotive, Werkstatt). Jede Auswahl ergibt 0 Treffer.
   - Außerdem wird der Bereich ohne Hinweis ignoriert, sobald irgendein Registry-Filter aktiv ist (Modus 2a
@@ -105,7 +108,7 @@ Priorität: **P1** = falsches Ergebnis oder Datenverlust · **P2** = stört / ba
 - [x] **P2 – Doppeltes Einlesen der Gerätedaten.** `eps_get_shop_devices_stand()` liest die 733-KB-JSON bei
   jedem Aufruf neu ein, zusätzlich zu `eps_get_shop_devices()`. Den Stand im selben statischen Cache
   ablegen.
-- [ ] **P2 – Alle 751 Geräte stehen als Inline-JS in der Seite** (rund 700 KB). Für die Admin-Testseite ist
+- [ ] **P2 – Alle 751 Geräte stehen als Inline-JS in der Seite** *(Frontend nutzt schon REST `eps/v1/konfigurator`, ca. 570 KB ungezippt; Testseite noch Inline)* (rund 700 KB). Für die Admin-Testseite ist
   das in Ordnung. Für das Frontend REST-Endpunkt oder Transient nutzen und nur benötigte Felder senden.
 - [ ] **P3 – Zwei Datenquellen für dieselben Werte.** `voltage_min/max`, `current_max` und `power_max`
   stehen zusätzlich zu `attributes`. Die Validierung nutzt die Felder, die Filter die Attribute; laufen
@@ -124,15 +127,15 @@ Priorität: **P1** = falsches Ergebnis oder Datenverlust · **P2** = stört / ba
 | DE/EN | `label_de` und `label_en` überall vorhanden | Umschaltung; nichts verwendet `label_en` |
 
 ### Gerätetyp als erste Frage
-- [ ] **P1 – Es gibt kein Frontend.** Alles läuft über die Admin-Testseite („TEMPORÄR“). Es fehlen:
+- [x] **P1 – Es gibt kein Frontend.** Alles läuft über die Admin-Testseite („TEMPORÄR“). Es fehlen:
   - Shortcode oder Gutenberg-Block (z. B. `[eps_konfigurator]`), auch zum Einbinden neben der Shopliste.
   - Eigene Frontend-Assets.
   - Ein öffentlicher Datenendpunkt (REST, nur gültige Geräte, nur benötigte Felder).
-- [ ] **P1 – Einstiegsschritt mit 6 Kacheln** (AC/AC, AC/DC, DC/AC, DC/DC, E-Last, Ladegerät). Erst danach
+- [x] **P1 – Einstiegsschritt mit 6 Kacheln** (AC/AC, AC/DC, DC/AC, DC/DC, E-Last, Ladegerät). Erst danach
   erscheinen die passenden Filter.
   - Kein „Alle“ im Kundenmodus.
   - Typen ohne Geräte ausgrauen (siehe Bug DC/DC / Ladegeräte).
-- [ ] **P2 – Gerätetyp ändern, ohne gewählte Filter zu verlieren.** Filter, die für den neuen Typ nicht
+- [x] **P2 – Gerätetyp ändern, ohne gewählte Filter zu verlieren.** Filter, die für den neuen Typ nicht
   gelten, ausblenden und behalten (heute nur in der Testseite gelöst).
 
 ### 18 Filter
@@ -174,7 +177,7 @@ Priorität: **P1** = falsches Ergebnis oder Datenverlust · **P2** = stört / ba
   `anfrageformular`).
 
 ### V/A/W-Schnellsuche
-- [ ] **P1 – Schnellsuche im Frontend.** Die Logik ist DOM-frei und getestet; es fehlt die
+- [x] **P1 – Schnellsuche im Frontend.** Die Logik ist DOM-frei und getestet; es fehlt die
   Kunden-Oberfläche mit `internal: false`:
   - keine Kategorie „knapp darunter“
   - „System auf Anfrage“ statt parallel/seriell
@@ -186,7 +189,7 @@ Priorität: **P1** = falsches Ergebnis oder Datenverlust · **P2** = stört / ba
   da, aber `gemeinsame-suchfaelle.json` hat keine englischen Fälle.
 
 ### DE/EN
-- [ ] **P1 – Sprachumschaltung.** Überall wird hart `label_de` ausgegeben (PHP-Templates, JS-Registry,
+- [x] **P1 – Sprachumschaltung** *(im Frontend; Admin-Testseite bleibt deutsch)*. Überall wird hart `label_de` ausgegeben (PHP-Templates, JS-Registry,
   `device_type_labels`). Nötig ist eine Hilfsfunktion `eps_label( $def )`, die je nach Sprache
   (`determine_locale()` oder Parameter) `label_de` oder `label_en` liefert. Dieselbe Funktion im JS.
 - [ ] **P1 – Feste Oberflächentexte übersetzbar machen.** Die Texte sind zwar in `__()` gesetzt, aber es
@@ -196,7 +199,7 @@ Priorität: **P1** = falsches Ergebnis oder Datenverlust · **P2** = stört / ba
   Weclapp-Feld oder Converter.
 - [ ] **P2 – Englische Optionsnamen prüfen.** Laut Docblock sind die EN-Namen der Optionen nur
   Übersetzungsvorschläge.
-- [ ] **P3 – Zahlen und Einheiten nach Sprache formatieren** (Komma/Punkt).
+- [x] **P3 – Zahlen und Einheiten nach Sprache formatieren** (Komma/Punkt).
 
 ### Shop und WooCommerce
 - [ ] **P2 – Verbindung zu WooCommerce.** Das Plugin verlangt WooCommerce, nutzt aber keine einzige
@@ -230,7 +233,7 @@ Priorität: **P1** = falsches Ergebnis oder Datenverlust · **P2** = stört / ba
 - [ ] **Geräteklasse vereinfachen.** `voltage_min/max`, `current_max` und `power_max` aus `attributes`
   ableiten statt doppelt zu speichern. `category`, `tek_flag` und `application_tags` entfernen oder
   befüllen; heute werden sie nirgends sinnvoll genutzt.
-- [ ] **Anwendungsbereich-Modus entfernen** (`EPS_Filter::by_application`, Dropdown), solange es keine
+- [x] **Anwendungsbereich-Modus entfernen** (`EPS_Filter::by_application`, Dropdown), solange es keine
   Daten gibt. Oder ihn als Registry-Filter (`multiselect`) neu aufsetzen.
 - [ ] **Dateien zusammenfassen.** `mock-devices.php` nur noch für die 3 Testgeräte, umbenennen in
   `test-devices.php`. `shop-devices.php` durch eine Datenquellen-Schnittstelle ersetzen

@@ -6,8 +6,8 @@ Ein WordPress-Plugin, das einen Produktkonfigurator für WooCommerce bereitstell
 
 Filter-Registry, Filterlogik, Schnellsuche, Optionskatalog (69 Optionen) und Anfrageformat
 (EPS-Anfrage Format 1) sind fertig und laufen auf der Admin-Testseite „Konfigurator Test“.
-Das Kunden-Frontend (Gerätetyp als Einstieg, Anfragekorb, DE/EN-Umschaltung) fehlt noch –
-offene Punkte siehe `TODO.md` im Repo-Hauptordner.
+Kunden-Frontend: Shortcode `[eps_konfigurator]` auf einer beliebigen Seite einfügen (Gerätetyp als Einstieg,
+Filter, Trefferliste, Schnellsuche, DE/EN). Der Anfragekorb fehlt noch – offene Punkte siehe `TODO.md`.
 
 ## Voraussetzungen
 

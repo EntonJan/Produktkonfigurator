@@ -9,33 +9,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 class EPS_Filter {
 
 	/**
-	 * Filtert Geräte nach Anwendungsbereich (application_tags).
-	 *
-	 * Es werden ausschließlich gültige Geräte (is_valid() === true)
-	 * berücksichtigt - ungültige Geräte werden nie zurückgegeben.
-	 *
-	 * @param EPS_Device[] $devices Zu filternde Geräte.
-	 * @param string       $tag     Gesuchter Anwendungsbereich, z. B. "Industrie".
-	 *
-	 * @return EPS_Device[]
-	 */
-	public static function by_application( array $devices, string $tag ) {
-		$matching_devices = array();
-
-		foreach ( $devices as $device ) {
-			if ( ! $device->is_valid() ) {
-				continue;
-			}
-
-			if ( in_array( $tag, $device->application_tags, true ) ) {
-				$matching_devices[] = $device;
-			}
-		}
-
-		return $matching_devices;
-	}
-
-	/**
 	 * Filtert Geräte per Webcode/SKU-Direktsuche (case-insensitive Teilstring-Suche).
 	 *
 	 * Es werden ausschließlich gültige Geräte (is_valid() === true)

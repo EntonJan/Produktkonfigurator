@@ -12,6 +12,7 @@ require __DIR__ . '/../eps-produktkonfigurator/includes/class-eps-filter.php';
 require __DIR__ . '/../eps-produktkonfigurator/includes/mock-devices.php';
 require __DIR__ . '/../eps-produktkonfigurator/includes/shop-devices.php';
 require __DIR__ . '/../eps-produktkonfigurator/includes/options-catalog.php';
+require __DIR__ . '/../eps-produktkonfigurator/includes/class-eps-frontend.php';
 
 $fehler = 0;
 $ok     = function ( $bedingung, $name ) use ( &$fehler ) {
@@ -85,6 +86,19 @@ foreach ( $cfg as $def ) {
 	}
 }
 $ok( $zweisprachig, 'Alle Filter und Optionen mit label_de/label_en' );
+
+// Frontend-Daten (REST eps/v1/konfigurator): nur gültige Geräte, beide Sprachen, nur freigegebene meta-Felder
+$daten = EPS_Frontend::daten();
+$ok( count( $daten['geraete'] ) === count( array_filter( eps_get_devices(), function ( $d ) {
+	return $d->is_valid();
+} ) ), 'Frontend: nur gültige Geräte' );
+$ok( ! array_filter( $daten['geraete'], function ( $g ) {
+	return in_array( $g['sku'], array( 'NT-9901', 'IND-9902', 'LG-9903' ), true );
+} ), 'Frontend: keine Testgeräte' );
+$ok( 6 === count( $daten['registry']['device_type']['options'] ) && '' !== $daten['registry']['output_voltage']['label_en'], 'Frontend: Registry mit Gerätetypen und EN-Labels' );
+$ok( 69 === count( $daten['optionen'] ), 'Frontend: Optionskatalog 69' );
+$meta = (array) $daten['geraete'][0]['meta'];
+$ok( isset( $meta['pdf_url'] ) && ! isset( $meta['texts'] ) && ! isset( $meta['source'] ), 'Frontend: meta ohne interne Felder' );
 
 echo $fehler ? "\n$fehler FEHLER\n" : "\nAlle Prüfungen bestanden.\n";
 exit( $fehler ? 1 : 0 );

@@ -92,6 +92,10 @@ function eps_produktkonfigurator_init() {
 	require_once EPS_PRODUKTKONFIGURATOR_PLUGIN_DIR . 'includes/mock-devices.php';
 	require_once EPS_PRODUKTKONFIGURATOR_PLUGIN_DIR . 'includes/shop-devices.php';
 	require_once EPS_PRODUKTKONFIGURATOR_PLUGIN_DIR . 'includes/class-eps-anfrage.php';
+	require_once EPS_PRODUKTKONFIGURATOR_PLUGIN_DIR . 'includes/class-eps-frontend.php';
+
+	// Kunden-Frontend: Shortcode [eps_konfigurator] + REST-Endpunkt eps/v1/konfigurator.
+	new EPS_Frontend();
 
 	// TEMPORÄR: Admin-Testseite zur Überprüfung der Mock-Geräte, wird später entfernt.
 	if ( is_admin() ) {

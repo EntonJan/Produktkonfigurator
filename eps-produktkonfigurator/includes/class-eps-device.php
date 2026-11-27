@@ -32,11 +32,7 @@ class EPS_Device {
 	/** @var float Maximale Ausgangsleistung in Watt. */
 	public $power_max;
 
-	/** @var bool Ob das Gerät die TEK-Kennzeichnung trägt. */
-	public $tek_flag;
 
-	/** @var string[] Anwendungsbereiche, z. B. ["Industrie", "Labor"]. */
-	public $application_tags;
 
 	/**
 	 * @var string Gerätetyp-Key aus der Filter-Registry (siehe filters-config.php),
@@ -76,8 +72,6 @@ class EPS_Device {
 	 *     @type float    $voltage_max
 	 *     @type float    $current_max
 	 *     @type float    $power_max
-	 *     @type bool     $tek_flag
-	 *     @type string[] $application_tags
 	 *     @type string   $device_type
 	 *     @type array    $attributes
 	 * }
@@ -92,8 +86,6 @@ class EPS_Device {
 			'voltage_max'      => 0.0,
 			'current_max'      => 0.0,
 			'power_max'        => 0.0,
-			'tek_flag'         => false,
-			'application_tags' => array(),
 			'device_type'      => '',
 			'attributes'       => array(),
 			'meta'             => array(),
@@ -109,8 +101,6 @@ class EPS_Device {
 		$this->voltage_max      = (float) $args['voltage_max'];
 		$this->current_max      = (float) $args['current_max'];
 		$this->power_max        = (float) $args['power_max'];
-		$this->tek_flag         = (bool) $args['tek_flag'];
-		$this->application_tags = (array) $args['application_tags'];
 		$this->device_type      = (string) $args['device_type'];
 		$this->attributes       = (array) $args['attributes'];
 		$this->meta             = (array) $args['meta'];

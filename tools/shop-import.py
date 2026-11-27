@@ -54,6 +54,8 @@ def umwandeln(g: dict, datenformat: int = 2) -> dict:
         attr["output_power"] = g["pmax"]
     if g["bauart"] in BAUFORM:
         attr["form_factor"] = BAUFORM[g["bauart"]]
+    if g["parallel"]:                              # nur bekannte Fähigkeit eintragen; „kein Eintrag“ ≠ „nicht verfügbar“
+        attr["parallel_operation"] = "master_slave"
     attr["bidirectional"] = bool(g["bidirektional"])
     attr["mains_regeneration"] = bool(g["rueckspeisung"]) or bool(
         re.search(r"netzrückspeisung|rückspeis|regenerativ", g["name"] + " " + g["serie"], re.I))

@@ -39,11 +39,20 @@ Entwicklung per Docker: `docker compose up -d`, Aufruf über
   zutreffender Filter zu, das Gerät hat aber keinen Wert für dieses
   Attribut, fällt das Gerät aus dem Ergebnis.
 - Die Webcode/SKU-Suche ist ein eigener, exklusiver Modus: Sie ignoriert
-  Gerätetyp, Regler, Dropdowns und Anwendungsbereich und durchsucht alle
+  Gerätetyp, Regler und Dropdowns und durchsucht alle
   gültigen Geräte.
 - Bereits gewählte Filterwerte werden nie stillschweigend geändert (auch
   wenn sie durch andere Filter ungültig werden) – stattdessen erscheint der
   Hinweis „Keine Geräte für diese Kombination“.
+
+## Kunden-Frontend
+Shortcode `[eps_konfigurator]` (optional `sprache="de|en"`, sonst Seitensprache), Klasse `includes/class-eps-frontend.php`.
+Daten per REST `eps/v1/konfigurator` (nur gültige Geräte, Registry mit beiden Sprachen, Optionskatalog; ohne
+Pretty-Permalinks `/?rest_route=/eps/v1/konfigurator`). Oberfläche `assets/js/eps-konfigurator.js`: Schnellsuche
+(Kundenmodus) · Gerätetyp-Kacheln (Typen ohne Geräte „auf Anfrage“) · danach nur Filter, die laut `applies_to`
+gelten und für den Typ Daten haben (aktive bleiben immer sichtbar) · Trefferliste. DE/EN-Umschalter, Eingaben bleiben
+erhalten. Filterlogik DOM-frei in `assets/js/eps-filter.js` (gleiche Regeln wie `EPS_Filter`, Tests
+`tests/filter.test.js`). Lokale Testseite: „Konfigurator (Test)“, http://localhost:8080/?page_id=13.
 
 ## Schnellsuche
 Freitext wie „Stromquelle 0-30V 1kA 30kW“ → passende Geräte, Logik in

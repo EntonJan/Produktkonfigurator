@@ -660,26 +660,14 @@ class EPS_Admin_Test_Page {
 
 		$all_devices = function_exists( 'eps_get_devices' ) ? eps_get_devices() : array();
 
-		// Alle vorkommenden application_tags einsammeln (für das Dropdown).
-		$all_tags = array();
-		foreach ( $all_devices as $device ) {
-			foreach ( $device->application_tags as $tag ) {
-				$all_tags[ $tag ] = true;
-			}
-		}
-		$all_tags = array_keys( $all_tags );
-		sort( $all_tags );
-
-		$selected_tag = isset( $_GET['eps_tag'] ) ? sanitize_text_field( wp_unslash( $_GET['eps_tag'] ) ) : '';
-
-		// Webcode/SKU-Direktsuche: eigener, von Anwendungsbereich + Reglern
+		// Webcode/SKU-Direktsuche: eigener, von Gerätetyp + Reglern
 		// unabhängiger Such-Modus. Ist ein Suchbegriff gesetzt, hat er Vorrang
 		// vor allen anderen Filtern (nur EIN Modus ist gleichzeitig aktiv).
 		$sku_query      = isset( $_GET['eps_sku'] ) ? trim( sanitize_text_field( wp_unslash( $_GET['eps_sku'] ) ) ) : '';
 		$has_sku_search = ( '' !== $sku_query );
 
 		// Gerätetyp: die "Einstiegsfrage". Hart-Filter für Regler, Dropdowns
-		// und Anwendungsbereich - die SKU-Suche ignoriert ihn bewusst und
+		// - die SKU-Suche ignoriert ihn bewusst und
 		// durchsucht alle gültigen Geräte (siehe CLAUDE.md).
 		$selected_device_type = $this->get_selected_device_type( $device_type_options );
 		$type_filtered_devices = ( '' !== $selected_device_type )
@@ -871,15 +859,12 @@ class EPS_Admin_Test_Page {
 		}
 
 		if ( $has_sku_search ) {
-			// Modus 1: Webcode/SKU-Direktsuche - ignoriert Gerätetyp, Anwendungsbereich
+			// Modus 1: Webcode/SKU-Direktsuche - ignoriert Gerätetyp
 			// und Regler und durchsucht ALLE gültigen Geräte.
 			$devices = EPS_Filter::by_sku( $all_devices, $sku_query );
 		} elseif ( $has_registry_filter ) {
 			// Modus 2a: Gefiltert nach den aktivierten Registry-Slidern.
 			$devices = EPS_Filter::by_registry( $type_filtered_devices, $filters_config, $selected_device_type, $active_filters );
-		} elseif ( '' !== $selected_tag ) {
-			// Modus 2b: Gefiltert nach Anwendungsbereich.
-			$devices = EPS_Filter::by_application( $type_filtered_devices, $selected_tag );
 		} else {
 			// Kein Such-Modus aktiv: nur der Gerätetyp-Filter (falls gesetzt) greift.
 			$devices = $type_filtered_devices;
@@ -916,7 +901,7 @@ class EPS_Admin_Test_Page {
 				</p>
 			</form>
 
-			<h2><?php esc_html_e( 'Modus 2: Gerätetyp, Anwendungsbereich & technische Werte', 'eps-produktkonfigurator' ); ?></h2>
+			<h2><?php esc_html_e( 'Modus 2: Gerätetyp & technische Werte', 'eps-produktkonfigurator' ); ?></h2>
 			<p>
 				<em><?php esc_html_e( 'Wird ignoriert, solange oben ein Webcode/SKU-Suchbegriff gesetzt ist.', 'eps-produktkonfigurator' ); ?></em>
 			</p>
@@ -934,22 +919,6 @@ class EPS_Admin_Test_Page {
 						<?php foreach ( $device_type_options as $type_key => $type_option ) : ?>
 							<option value="<?php echo esc_attr( $type_key ); ?>" <?php selected( $type_key, $selected_device_type ); ?>>
 								<?php echo esc_html( $type_option['label_de'] ); ?>
-							</option>
-						<?php endforeach; ?>
-					</select>
-				</p>
-
-				<p>
-					<label for="eps_tag">
-						<?php esc_html_e( 'Anwendungsbereich:', 'eps-produktkonfigurator' ); ?>
-					</label>
-					<select name="eps_tag" id="eps_tag">
-						<option value="" <?php selected( '', $selected_tag ); ?>>
-							<?php esc_html_e( 'Alle anzeigen', 'eps-produktkonfigurator' ); ?>
-						</option>
-						<?php foreach ( $all_tags as $tag ) : ?>
-							<option value="<?php echo esc_attr( $tag ); ?>" <?php selected( $tag, $selected_tag ); ?>>
-								<?php echo esc_html( $tag ); ?>
 							</option>
 						<?php endforeach; ?>
 					</select>
@@ -1045,7 +1014,7 @@ class EPS_Admin_Test_Page {
 			if ( $has_sku_search ) {
 				$active_mode_label = sprintf(
 					/* translators: %s: eingegebener Suchbegriff */
-					__( 'SKU-Suche über alle Gerätetypen nach "%s" (Gerätetyp, Anwendungsbereich & Regler sind deaktiviert).', 'eps-produktkonfigurator' ),
+					__( 'SKU-Suche über alle Gerätetypen nach "%s" (Gerätetyp & Regler sind deaktiviert).', 'eps-produktkonfigurator' ),
 					$sku_query
 				);
 			} elseif ( $has_registry_filter ) {
@@ -1091,12 +1060,6 @@ class EPS_Admin_Test_Page {
 					/* translators: %s: Liste der aktiven Filter, z. B. "Ausgangsspannung, Ausgangsstrom" */
 					__( 'Technische Werte-Filterung nach: %s.', 'eps-produktkonfigurator' ),
 					implode( ', ', $active_filter_labels )
-				);
-			} elseif ( '' !== $selected_tag ) {
-				$active_mode_label = sprintf(
-					/* translators: %s: gewählter Anwendungsbereich */
-					__( 'Anwendungsbereich-Filter: "%s".', 'eps-produktkonfigurator' ),
-					$selected_tag
 				);
 			} else {
 				$active_mode_label = __( 'Kein Such-Filter aktiv.', 'eps-produktkonfigurator' );
