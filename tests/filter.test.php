@@ -36,8 +36,8 @@ $geraet = function ( $sku, $typ, array $attr ) {
 	);
 };
 $g = array(
-	$geraet( 'TEST-A', 'ac_dc', array( 'output_voltage' => array( 0, 60 ), 'output_current' => 100, 'output_power' => 3000, 'interfaces' => array( 'usb', 'ethernet' ), 'option_numbers' => array( 1, 8 ) ) ),
-	$geraet( 'TEST-B', 'ac_dc', array( 'output_voltage' => array( 0, 30 ), 'output_current' => 50, 'output_power' => 1500, 'interfaces' => array( 'usb' ) ) ),
+	$geraet( 'TEST-A', 'ac_dc', array( 'output_voltage' => array( 0, 60 ), 'output_current' => 100, 'output_power' => 3000, 'operating_modes' => array( 'cv', 'cc' ), 'option_numbers' => array( 1, 8 ) ) ),
+	$geraet( 'TEST-B', 'ac_dc', array( 'output_voltage' => array( 0, 30 ), 'output_current' => 50, 'output_power' => 1500, 'operating_modes' => array( 'cv' ) ) ),
 	$geraet( 'TEST-L', 'e_load', array( 'output_voltage' => array( 0, 80 ), 'output_current' => 200, 'output_power' => 6000, 'resistance_range' => array( 0.1, 100 ) ) ),
 );
 $cfg = eps_get_filters_config();
@@ -54,9 +54,9 @@ $ok( array( 'TEST-A', 'TEST-L' ) === $f( '', array( 'output_voltage' => array( '
 $ok( array( 'TEST-A' ) === $f( '', array( 'output_current' => array( 'from' => 60, 'to' => 120 ) ) ), 'within: Einzelwert im Bereich' );
 $ok( array( 'TEST-A', 'TEST-B' ) === $f( 'ac_dc', array() ), 'Gerätetyp als Hart-Filter' );
 $ok( array( 'TEST-A', 'TEST-B', 'TEST-L' ) === $f( '', array( 'resistance_range' => array( 'from' => 1, 'to' => 10 ) ) ), 'applies_to: Widerstand gilt nur für E-Lasten, schließt andere nicht aus' );
-$ok( array( 'TEST-A', 'TEST-B' ) === $f( '', array( 'interfaces' => array( 'values' => array( 'usb' ) ) ) ), 'Mehrfachauswahl: ein Wert' );
-$ok( array( 'TEST-A' ) === $f( '', array( 'interfaces' => array( 'values' => array( 'usb', 'ethernet' ) ) ) ), 'Mehrfachauswahl: UND-Verknüpfung' );
-$ok( array() === $f( 'e_load', array( 'interfaces' => array( 'values' => array( 'usb' ) ) ) ), 'Mehrfachauswahl: fehlendes Attribut schließt aus' );
+$ok( array( 'TEST-A', 'TEST-B' ) === $f( '', array( 'operating_modes' => array( 'values' => array( 'cv' ) ) ) ), 'Mehrfachauswahl: ein Wert' );
+$ok( array( 'TEST-A' ) === $f( '', array( 'operating_modes' => array( 'values' => array( 'cv', 'cc' ) ) ) ), 'Mehrfachauswahl: UND-Verknüpfung' );
+$ok( array() === $f( 'e_load', array( 'operating_modes' => array( 'values' => array( 'cv' ) ) ) ), 'Mehrfachauswahl: fehlendes Attribut schließt aus' );
 $ok( array( 'TEST-A' ) === $f( '', array( 'option_numbers' => array( 'numbers' => array( 1, 8 ) ) ) ), 'Options-Suche: UND, exakt' );
 $ok( array() === $f( '', array( 'option_numbers' => array( 'numbers' => array( 999 ) ) ) ), 'Options-Suche: katalogfremde Nummer ergibt 0 Treffer' );
 

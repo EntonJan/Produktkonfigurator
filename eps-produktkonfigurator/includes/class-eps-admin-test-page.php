@@ -775,7 +775,7 @@ class EPS_Admin_Test_Page {
 			);
 		}
 
-		// Mehrfachauswahl (Schnittstellen, Betriebsarten): Checkboxen
+		// Mehrfachauswahl (z. B. Betriebsarten): Checkboxen
 		// eps_<key>[]; nur bekannte Options-Keys werden übernommen.
 		$multi_state = array();
 		foreach ( $multi_defs as $key => $filter_def ) {

@@ -22,7 +22,7 @@ Entwicklung per Docker: `docker compose up -d`, Aufruf über
     muss den GESAMTEN gewählten Bereich abdecken.
   - `within`: Das Gerät hat einen Einzelwert (z. B. Strommaximum), der
     innerhalb von [von, bis] liegen muss.
-- Mehrfachauswahl (`multiselect`, z. B. Schnittstellen, Betriebsarten): Das
+- Mehrfachauswahl (`multiselect`, z. B. Betriebsarten; Schnittstellen laufen über die Optionsnummern): Das
   Gerät führt eine Werteliste, ALLE gewählten Werte müssen enthalten sein (UND).
   Filterlogik gibt es in PHP (`EPS_Filter`) und JS (`admin-test-page.js`) –
   beide immer gemeinsam ändern.

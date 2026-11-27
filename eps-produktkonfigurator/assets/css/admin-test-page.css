@@ -202,7 +202,7 @@
 .eps-qs-results td:first-child,
 .eps-qs-results td:nth-child(8) { white-space: nowrap; }
 
-/* Mehrfachauswahl (Schnittstellen, Betriebsarten) */
+/* Mehrfachauswahl (z. B. Betriebsarten) */
 .eps-multiselect-field { margin: 12px 0; padding: 8px 12px; border: 1px solid #dcdcde; background: #fff; max-width: 720px; }
 .eps-multiselect-field legend { font-weight: 600; padding: 0 4px; }
 .eps-multiselect-option { display: inline-block; margin: 4px 16px 4px 0; }

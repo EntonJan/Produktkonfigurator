@@ -4,8 +4,9 @@ Stand: 27.11.2026 · Grundlage: kompletter Repo-Stand (Commit `31fda45` + nicht 
 Geprüft: `node --test tests/*.test.js` → 29/29 grün. `php tests/eps-anfrage.test.php` lief nicht, weil auf
 dem Rechner kein PHP installiert ist (nur im Docker-Container).
 
-Erledigt am 27.11.2026 (Commit „P1-Bugs …“): alle mit [x] markierten Punkte. Die Multi-Select-Filter
-Schnittstellen und Betriebsarten sind eingebaut, haben aber noch keine Gerätedaten.
+Erledigt am 27.11.2026 (Commit „P1-Bugs …“): alle mit [x] markierten Punkte. Der Multi-Select-Filter
+Betriebsarten ist eingebaut, hat aber noch keine Gerätedaten. Schnittstellen laufen laut Entscheidung vom 18.11.2026
+über die Optionsnummern (Options-Suche), nicht als eigener Filter.
 
 Priorität: **P1** = falsches Ergebnis oder Datenverlust · **P2** = stört / bald nötig · **P3** = schön zu haben
 
@@ -117,7 +118,7 @@ Priorität: **P1** = falsches Ergebnis oder Datenverlust · **P2** = stört / ba
 | Zielbild | Stand | Fehlt |
 |---|---|---|
 | Gerätetyp als erste Frage | nur ein Dropdown auf der Admin-Testseite, „Alle“ möglich | echter Einstiegsschritt im Frontend |
-| 18 Filter | 15 Registry-Filter + Gerätetyp + SKU-Suche | Schnittstellen, Betriebsarten (beide Multi-Select) |
+| 18 Filter | 16 Registry-Filter + Gerätetyp + SKU-Suche (Schnittstellen über Optionsnummern) | Daten für die Filter |
 | Anfragekorb | Datenformat und Admin-Vorschau fertig | Korb-Oberfläche, Formular, Versand aus dem Frontend |
 | V/A/W-Schnellsuche | Logik und Tests fertig, Oberfläche nur im Admin | Frontend-Feld, Kundenmodus |
 | DE/EN | `label_de` und `label_en` überall vorhanden | Umschaltung; nichts verwendet `label_en` |
@@ -136,10 +137,10 @@ Priorität: **P1** = falsches Ergebnis oder Datenverlust · **P2** = stört / ba
 
 ### 18 Filter
 - [x] **P1 – Multi-Select-Filter umsetzen** (Registry, Filterlogik PHP + JS, Oberfläche):
-  - `interfaces` (Schnittstellen): USB / Ethernet / RS232 / CAN / Profibus / EtherCAT / GPIB / Modbus,
-    jeweils mit Zustand Standard / Option / nicht vorhanden (laut Werte-Kategorisierung).
+  - ~~`interfaces` (Schnittstellen)~~ – entfällt: Schnittstellen werden über die Optionsnummern gefiltert
+    (Entscheidung 18.11.2026, CLAUDE.md). Offen: Optionsnummern einzelnen Schnittstellen zuordnen (z. B. „CAN“ → 8).
   - `operating_modes` (Betriebsarten): CV / CC / CP / CR / CC+-.
-  - Nachweis der Zählung: 15 Registry-Filter + 2 neue = 17, dazu die SKU-Suche = 18, wie gewählt.
+  - Zählung: 15 Registry-Filter + Betriebsarten = 16, dazu SKU-Suche; Schnittstellen stecken in der Options-Suche.
 - [ ] **P2 – Datenherkunft für jeden Filter festlegen.** Für jeden der 18 Filter in der Registry vermerken,
   woher der Wert kommt: Shop, Weclapp-Feld `eps_…` oder Datenblatt-Converter. Dafür ein Feld `source`
   in der Registry, damit Datenlücken sichtbar sind.

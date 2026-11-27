@@ -221,7 +221,7 @@ class EPS_Filter {
 					break;
 
 				case 'multiselect':
-					// Mehrfachauswahl (z. B. Schnittstellen): ALLE gewählten
+					// Mehrfachauswahl (z. B. Betriebsarten): ALLE gewählten
 					// Werte müssen in der Werteliste des Geräts stehen.
 					$device_values = (array) $device_value;
 					foreach ( (array) $filter_value['values'] as $requested_value ) {
