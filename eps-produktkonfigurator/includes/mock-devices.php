@@ -46,7 +46,7 @@ function eps_get_mock_devices() {
 				'function_generator'  => false,
 				'mains_regeneration'  => false,
 				'bidirectional'       => false,
-				'option_numbers'      => array( 2, 6 ),
+				'option_numbers'      => array(), // Testgerät: keine echten Optionen zuordnen
 			),
 		),
 		// 17 - INVALID: power_max weicht > 10% von current_max * voltage_max ab - ac_dc
@@ -75,7 +75,7 @@ function eps_get_mock_devices() {
 				'function_generator'  => false,
 				'mains_regeneration'  => false,
 				'bidirectional'       => false,
-				'option_numbers'      => array( 4, 7 ),
+				'option_numbers'      => array(), // Testgerät: keine echten Optionen zuordnen
 			),
 		),
 		// 18 - INVALID: power_max deutlich zu niedrig für current_max * voltage_max - charger

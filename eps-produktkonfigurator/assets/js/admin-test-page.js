@@ -17,6 +17,13 @@
  * - Boolean (kind "boolean"): Checkbox "nur Geräte mit ...". Analog zum
  *   Dropdown wird eine NICHT angehakte Checkbox deaktiviert, wenn sie 0
  *   Geräte ergäbe; eine bereits angehakte Checkbox bleibt anfassbar.
+ * - Text (kind "text"): Options-Suche, mehrere Nummern (UND).
+ * - Mehrfachauswahl (kind "multiselect"): Checkbox-Gruppe, alle gewählten
+ *   Werte müssen beim Gerät vorhanden sein (UND).
+ *
+ * Gewählte Werte werden NIE stillschweigend geändert: passt eine Auswahl
+ * nicht mehr zu den übrigen Filtern, bleibt sie stehen und es erscheint
+ * "Keine Geräte für diese Kombination".
  *
  * Die Werte werden weiterhin nativ über das GET-Formular übertragen - dieses
  * Skript kümmert sich nur um die visuelle Darstellung und die Live-
@@ -81,7 +88,56 @@
 			};
 		}
 
+		if ( 'text' === entry.kind ) {
+			var numbers = parseNumberList( entry.input.value );
+			return {
+				active: numbers.length > 0,
+				numbers: numbers
+			};
+		}
+
+		if ( 'multiselect' === entry.kind ) {
+			var values = Array.prototype.filter.call( entry.checkboxes, function ( box ) {
+				return box.checked;
+			} ).map( function ( box ) {
+				return box.value;
+			} );
+			return {
+				active: values.length > 0,
+				values: values
+			};
+		}
+
 		return { active: false };
+	}
+
+	// Wie EPS_Admin_Test_Page::parse_number_list(): "3, 6  7" -> [3, 6, 7].
+	function parseNumberList( raw ) {
+		var numbers = [];
+		String( raw || '' ).trim().split( /[\s,;]+/ ).forEach( function ( part ) {
+			if ( '' === part || isNaN( Number( part ) ) ) {
+				return;
+			}
+			var number = parseInt( part, 10 );
+			if ( -1 === numbers.indexOf( number ) ) {
+				numbers.push( number );
+			}
+		} );
+		return numbers;
+	}
+
+	// Liegt die Auswahl eines aktiven Feldes so, dass KEIN Gerät der übrigen
+	// Filter dazu passt? Dann erscheint der Hinweis statt einer Korrektur.
+	function hasNoMatch( fieldKey, matchingDevices ) {
+		var state = collectFieldState( fieldKey );
+
+		if ( ! state.active ) {
+			return false;
+		}
+
+		return ! matchingDevices.some( function ( device ) {
+			return ! filterAppliesToDevice( fieldKey, device ) || deviceMatchesFieldState( fieldKey, device, state );
+		} );
 	}
 
 	// Prüft, ob der Attributwert eines Geräts zum aktuellen Zustand eines
@@ -109,6 +165,20 @@
 
 		if ( 'boolean' === def.type ) {
 			return true === value;
+		}
+
+		if ( 'text' === def.type ) {
+			var deviceNumbers = Array.isArray( value ) ? value : [];
+			return state.numbers.every( function ( number ) {
+				return -1 !== deviceNumbers.indexOf( number );
+			} );
+		}
+
+		if ( 'multiselect' === def.type ) {
+			var deviceValues = Array.isArray( value ) ? value : [];
+			return state.values.every( function ( wanted ) {
+				return -1 !== deviceValues.indexOf( wanted );
+			} );
 		}
 
 		return true;
@@ -186,7 +256,7 @@
 		return deviceTypeSelect ? deviceTypeSelect.value : '';
 	}
 
-	// Filtert die gültigen Mock-Geräte nach dem gewählten Gerätetyp (Hart-
+	// Filtert die gültigen Geräte nach dem gewählten Gerätetyp (Hart-
 	// Filter) und den AKTIVEN Filtern aller ANDEREN Felder - das
 	// ausgeschlossene Feld selbst fließt nie ein, das verhindert zirkuläre
 	// Effekte (ein Feld beeinflusst nie seine eigenen Grenzen/Optionen).
@@ -250,40 +320,29 @@
 		}
 	}
 
-	// Übernimmt eine neu berechnete Spanne für ein Slider-Feld: setzt min/max
-	// der beiden Range-Inputs. Nur wenn der Nutzer DIESEN Regler bereits
-	// selbst bewegt hat (entry.touched, siehe bindFieldEvents), bleibt seine
-	// gewählte Position erhalten und wird nur geklemmt, falls sie jetzt
-	// außerhalb der neuen Spanne liegt (nicht auf 0). In jedem anderen Fall
-	// - Regler inaktiv, ODER aktiv aber noch nie manuell angefasst - wird
-	// immer die volle neue Spanne gesetzt (Regler bleibt "auf Maximum", nur
-	// die Zahlen darunter ändern sich live).
+	// Übernimmt eine neu berechnete Spanne für ein Slider-Feld.
+	// - Regler inaktiv oder aktiv, aber noch nie bewegt: volle neue Spanne.
+	// - Regler aktiv und bewegt (bzw. aus der URL gesetzt): gewählte Werte
+	//   bleiben UNVERÄNDERT; liegen sie außerhalb der neuen Spanne, wird die
+	//   Reglerspanne entsprechend erweitert. Passt dann kein Gerät, zeigt
+	//   recomputeAllExtents() "Keine Geräte für diese Kombination".
+	// Werte werden VOR dem Setzen von min/max gelesen, weil der Browser den
+	// Wert eines Range-Inputs sonst sofort auf die neue Spanne klemmt.
 	function applyExtent( fieldKey, extent ) {
 		var entry = registry[ fieldKey ];
 		var fromInput = entry.fromInput;
 		var toInput = entry.toInput;
 		var isActive = entry.toggle ? entry.toggle.checked : false;
+		var keep = isActive && entry.touched;
+		var fromValue = keep ? parseFloat( fromInput.value ) : extent.min;
+		var toValue = keep ? parseFloat( toInput.value ) : extent.max;
+		var min = keep ? Math.min( extent.min, fromValue ) : extent.min;
+		var max = keep ? Math.max( extent.max, toValue ) : extent.max;
 
-		fromInput.min = extent.min;
-		fromInput.max = extent.max;
-		toInput.min = extent.min;
-		toInput.max = extent.max;
-
-		var fromValue;
-		var toValue;
-
-		if ( isActive && entry.touched ) {
-			fromValue = Math.min( Math.max( parseFloat( fromInput.value ), extent.min ), extent.max );
-			toValue = Math.min( Math.max( parseFloat( toInput.value ), extent.min ), extent.max );
-		} else {
-			fromValue = extent.min;
-			toValue = extent.max;
-		}
-
-		if ( fromValue > toValue ) {
-			fromValue = toValue;
-		}
-
+		fromInput.min = min;
+		fromInput.max = max;
+		toInput.min = min;
+		toInput.max = max;
 		fromInput.value = fromValue;
 		toInput.value = toValue;
 
@@ -350,6 +409,30 @@
 		}
 	}
 
+	// Mehrfachauswahl: eine NICHT angehakte Checkbox wird deaktiviert, wenn
+	// sie zusammen mit den schon gewählten Werten 0 Geräte ergäbe. Angehakte
+	// bleiben bedienbar (wie beim Dropdown), stattdessen erscheint der Hinweis.
+	function recomputeMultiselectAvailability( fieldKey, matchingDevices ) {
+		var entry = registry[ fieldKey ];
+		var state = collectFieldState( fieldKey );
+
+		Array.prototype.forEach.call( entry.checkboxes, function ( box ) {
+			if ( box.checked ) {
+				box.disabled = false;
+				return;
+			}
+			var wanted = state.values.concat( [ box.value ] );
+			box.disabled = ! matchingDevices.some( function ( device ) {
+				return ! filterAppliesToDevice( fieldKey, device ) ||
+					deviceMatchesFieldState( fieldKey, device, { active: true, values: wanted } );
+			} );
+		} );
+
+		if ( entry.hint ) {
+			entry.hint.hidden = ! hasNoMatch( fieldKey, matchingDevices );
+		}
+	}
+
 	// Berechnet für ALLE registrierten Felder Grenzen/Verfügbarkeit neu
 	// (jeweils aus Gerätetyp + den jeweils anderen Feldern). Bleibt die
 	// passende Gerätemenge für ein Slider-Feld leer (oder hat kein
@@ -363,22 +446,21 @@
 			if ( 'slider' === entry.kind ) {
 				var extent = matchingDevices.length ? getExtent( fieldKey, matchingDevices ) : null;
 
-				if ( ! extent ) {
-					if ( entry.hint ) {
-						entry.hint.hidden = false;
-					}
-					return;
+				if ( extent ) {
+					applyExtent( fieldKey, extent );
 				}
 
 				if ( entry.hint ) {
-					entry.hint.hidden = true;
+					entry.hint.hidden = !! extent && ! hasNoMatch( fieldKey, matchingDevices );
 				}
-
-				applyExtent( fieldKey, extent );
 			} else if ( 'dropdown' === entry.kind ) {
 				recomputeDropdownAvailability( fieldKey, matchingDevices );
 			} else if ( 'boolean' === entry.kind ) {
 				recomputeBooleanAvailability( fieldKey, matchingDevices );
+			} else if ( 'multiselect' === entry.kind ) {
+				recomputeMultiselectAvailability( fieldKey, matchingDevices );
+			} else if ( entry.hint ) {
+				entry.hint.hidden = ! hasNoMatch( fieldKey, matchingDevices );
 			}
 		} );
 	}
@@ -454,6 +536,24 @@
 		};
 	}
 
+	function initTextField( fieldKey, field ) {
+		registry[ fieldKey ] = {
+			kind: 'text',
+			field: field,
+			input: field.querySelector( 'input[type="text"]' ),
+			hint: field.querySelector( '.eps-range-no-devices' )
+		};
+	}
+
+	function initMultiselectField( fieldKey, field ) {
+		registry[ fieldKey ] = {
+			kind: 'multiselect',
+			field: field,
+			checkboxes: field.querySelectorAll( 'input[type="checkbox"]' ),
+			hint: field.querySelector( '.eps-range-no-devices' )
+		};
+	}
+
 	function bindFieldEvents( fieldKey ) {
 		var entry = registry[ fieldKey ];
 
@@ -505,6 +605,16 @@
 			entry.checkbox.addEventListener( 'change', function () {
 				recomputeAllExtents();
 			} );
+		} else if ( 'text' === entry.kind ) {
+			entry.input.addEventListener( 'input', function () {
+				recomputeAllExtents();
+			} );
+		} else if ( 'multiselect' === entry.kind ) {
+			Array.prototype.forEach.call( entry.checkboxes, function ( box ) {
+				box.addEventListener( 'change', function () {
+					recomputeAllExtents();
+				} );
+			} );
 		}
 	}
 
@@ -521,6 +631,14 @@
 
 		document.querySelectorAll( '.eps-boolean-field[data-field]' ).forEach( function ( field ) {
 			initBooleanField( field.getAttribute( 'data-field' ), field );
+		} );
+
+		document.querySelectorAll( '.eps-text-field[data-field]' ).forEach( function ( field ) {
+			initTextField( field.getAttribute( 'data-field' ), field );
+		} );
+
+		document.querySelectorAll( '.eps-multiselect-field[data-field]' ).forEach( function ( field ) {
+			initMultiselectField( field.getAttribute( 'data-field' ), field );
 		} );
 
 		Object.keys( registry ).forEach( function ( fieldKey ) {

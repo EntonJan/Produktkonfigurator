@@ -1,0 +1,90 @@
+<?php
+/**
+ * Filterlogik ohne WordPress: EPS_Filter::by_registry() (cover/within, applies_to, fehlendes Attribut,
+ * Options-Suche, Mehrfachauswahl) und EPS_Filter::detect_conflict().
+ * Aufruf: php tests/filter.test.php
+ */
+define( 'ABSPATH', __DIR__ . '/' );
+define( 'EPS_PRODUKTKONFIGURATOR_PLUGIN_DIR', __DIR__ . '/../eps-produktkonfigurator/' );
+require __DIR__ . '/../eps-produktkonfigurator/includes/filters-config.php';
+require __DIR__ . '/../eps-produktkonfigurator/includes/class-eps-device.php';
+require __DIR__ . '/../eps-produktkonfigurator/includes/class-eps-filter.php';
+require __DIR__ . '/../eps-produktkonfigurator/includes/mock-devices.php';
+require __DIR__ . '/../eps-produktkonfigurator/includes/shop-devices.php';
+require __DIR__ . '/../eps-produktkonfigurator/includes/options-catalog.php';
+
+$fehler = 0;
+$ok     = function ( $bedingung, $name ) use ( &$fehler ) {
+	echo ( $bedingung ? 'ok   ' : 'FEHLER ' ) . $name . "\n";
+	if ( ! $bedingung ) {
+		$fehler++;
+	}
+};
+
+// Testgeräte (TEST-…), gültig nach der Shop-Regel power_rule = max.
+$geraet = function ( $sku, $typ, array $attr ) {
+	return new EPS_Device(
+		array(
+			'sku'         => $sku,
+			'device_type' => $typ,
+			'voltage_max' => $attr['output_voltage'][1] ?? 0,
+			'current_max' => $attr['output_current'] ?? 0,
+			'power_max'   => $attr['output_power'] ?? 0,
+			'attributes'  => $attr,
+			'meta'        => array( 'power_rule' => 'max', 'channels' => 1 ),
+		)
+	);
+};
+$g = array(
+	$geraet( 'TEST-A', 'ac_dc', array( 'output_voltage' => array( 0, 60 ), 'output_current' => 100, 'output_power' => 3000, 'interfaces' => array( 'usb', 'ethernet' ), 'option_numbers' => array( 1, 8 ) ) ),
+	$geraet( 'TEST-B', 'ac_dc', array( 'output_voltage' => array( 0, 30 ), 'output_current' => 50, 'output_power' => 1500, 'interfaces' => array( 'usb' ) ) ),
+	$geraet( 'TEST-L', 'e_load', array( 'output_voltage' => array( 0, 80 ), 'output_current' => 200, 'output_power' => 6000, 'resistance_range' => array( 0.1, 100 ) ) ),
+);
+$cfg = eps_get_filters_config();
+$f   = function ( $typ, $aktiv ) use ( $g, $cfg ) {
+	return array_map(
+		function ( $d ) {
+			return $d->sku;
+		},
+		EPS_Filter::by_registry( $g, $cfg, $typ, $aktiv )
+	);
+};
+
+$ok( array( 'TEST-A', 'TEST-L' ) === $f( '', array( 'output_voltage' => array( 'from' => 10, 'to' => 50 ) ) ), 'cover: Gerät muss den ganzen Bereich abdecken' );
+$ok( array( 'TEST-A' ) === $f( '', array( 'output_current' => array( 'from' => 60, 'to' => 120 ) ) ), 'within: Einzelwert im Bereich' );
+$ok( array( 'TEST-A', 'TEST-B' ) === $f( 'ac_dc', array() ), 'Gerätetyp als Hart-Filter' );
+$ok( array( 'TEST-A', 'TEST-B', 'TEST-L' ) === $f( '', array( 'resistance_range' => array( 'from' => 1, 'to' => 10 ) ) ), 'applies_to: Widerstand gilt nur für E-Lasten, schließt andere nicht aus' );
+$ok( array( 'TEST-A', 'TEST-B' ) === $f( '', array( 'interfaces' => array( 'values' => array( 'usb' ) ) ) ), 'Mehrfachauswahl: ein Wert' );
+$ok( array( 'TEST-A' ) === $f( '', array( 'interfaces' => array( 'values' => array( 'usb', 'ethernet' ) ) ) ), 'Mehrfachauswahl: UND-Verknüpfung' );
+$ok( array() === $f( 'e_load', array( 'interfaces' => array( 'values' => array( 'usb' ) ) ) ), 'Mehrfachauswahl: fehlendes Attribut schließt aus' );
+$ok( array( 'TEST-A' ) === $f( '', array( 'option_numbers' => array( 'numbers' => array( 1, 8 ) ) ) ), 'Options-Suche: UND, exakt' );
+$ok( array() === $f( '', array( 'option_numbers' => array( 'numbers' => array( 999 ) ) ) ), 'Options-Suche: katalogfremde Nummer ergibt 0 Treffer' );
+
+$ok( null === EPS_Filter::detect_conflict( 1000.0, 1000.0, 60.0, 60.0, 30000.0, 30000.0 ), 'Konflikt: Autoranging (weniger als U × I) ist erlaubt' );
+$ok( null === EPS_Filter::detect_conflict( 10.0, 10.0, 48.0, 48.0, 520.0, 520.0 ), 'Konflikt: bis +10 % über U × I erlaubt' );
+$ok( null !== EPS_Filter::detect_conflict( 10.0, 10.0, 48.0, 48.0, 650.0, 650.0 ), 'Konflikt: mehr als U × I + 10 % wird gemeldet' );
+$ok( null === EPS_Filter::detect_conflict( 10.0, 20.0, 48.0, 48.0, 650.0, 650.0 ), 'Konflikt: nur bei exakten Werten' );
+
+// Testgeräte bleiben ungültig und tauchen nie in Ergebnissen auf.
+$mock = eps_get_mock_devices();
+$ok( 3 === count( $mock ) && ! array_filter( $mock, function ( $d ) {
+	return $d->is_valid();
+} ), 'NT-9901, IND-9902, LG-9903 bleiben ungültig' );
+$ok( array() === EPS_Filter::by_registry( $mock, $cfg, '', array() ), 'Ungültige Geräte nie im Ergebnis' );
+
+// Shopdaten und Optionskatalog
+$ok( count( eps_get_shop_devices() ) >= 700 && '' !== eps_get_shop_devices_stand(), 'Shopdaten geladen, Stand vorhanden' );
+$katalog = eps_get_options_catalog();
+$ok( range( 1, 69 ) === array_keys( $katalog ), 'Optionskatalog 1 bis 69 lückenlos' );
+$ok( array( 'ac_ac' => array( 804069 ) ) === $katalog[69]['articles'], 'Option 69 SC-Schnittstelle = 804069' );
+$zweisprachig = true;
+foreach ( $cfg as $def ) {
+	$zweisprachig = $zweisprachig && '' !== ( $def['label_de'] ?? '' ) && '' !== ( $def['label_en'] ?? '' );
+	foreach ( $def['options'] ?? array() as $o ) {
+		$zweisprachig = $zweisprachig && '' !== $o['label_de'] && '' !== $o['label_en'];
+	}
+}
+$ok( $zweisprachig, 'Alle Filter und Optionen mit label_de/label_en' );
+
+echo $fehler ? "\n$fehler FEHLER\n" : "\nAlle Prüfungen bestanden.\n";
+exit( $fehler ? 1 : 0 );

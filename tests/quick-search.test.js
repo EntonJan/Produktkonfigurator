@@ -109,3 +109,12 @@ test( 'Filterwerte für die Regler', () => {
 	} );
 	assert.equal( QS.toFilterValues( 'E-Last 500V 100A' ).device_type, 'e_load' );
 } );
+
+test( 'Tausenderpunkt und Dezimalkomma', () => {
+	assert.equal( QS.parseQuery( 'Netzteil 1.500 W 48V' ).power, 1500 );
+	assert.equal( QS.parseQuery( '1.500W' ).power, 1500 );
+	assert.equal( QS.parseQuery( '1,5 kW' ).power, 1500 );
+	assert.equal( QS.parseQuery( '1.5 kW' ).power, 1500 );
+	assert.equal( QS.parseQuery( '0.500 V' ).voltage, 0.5 );
+	assert.equal( QS.parseQuery( '12.000 V' ).voltage, 12000 );
+} );

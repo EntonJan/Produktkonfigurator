@@ -4,9 +4,10 @@ Ein WordPress-Plugin, das einen Produktkonfigurator für WooCommerce bereitstell
 
 ## Status
 
-Aktuell nur Grundgerüst: Plugin-Header, Aktivierungs-/Deaktivierungs-Hooks sowie eine
-Prüfung, ob WooCommerce installiert und aktiv ist. Filterlogik, Datenanbindung und
-Benutzeroberfläche folgen in späteren Ausbaustufen.
+Filter-Registry, Filterlogik, Schnellsuche, Optionskatalog (69 Optionen) und Anfrageformat
+(EPS-Anfrage Format 1) sind fertig und laufen auf der Admin-Testseite „Konfigurator Test“.
+Das Kunden-Frontend (Gerätetyp als Einstieg, Anfragekorb, DE/EN-Umschaltung) fehlt noch –
+offene Punkte siehe `TODO.md` im Repo-Hauptordner.
 
 ## Voraussetzungen
 
@@ -16,7 +17,7 @@ Benutzeroberfläche folgen in späteren Ausbaustufen.
 
 ## Daten
 
-Die Geräte kommen aus dem EPS-Onlineshop (`data/shop-devices.json`, 748 Geräte, Stand 27.10.2026).
+Die Geräte kommen aus dem EPS-Onlineshop (`data/shop-devices.json`, 748 Geräte, Stand 02.11.2026).
 Aktualisieren: EPS-Produktsuche starten und „Shop neu einlesen“, danach
 `python tools/shop-import.py <…/EPS-Produktsuche-Daten/shopdaten.json>` im Repo-Hauptordner.
 Der Shop ist nur deutsch (name_en = name_de), Optionen, Anzeige, Kühlung, Temperatur und Eingangsspannung

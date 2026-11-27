@@ -188,7 +188,7 @@ class EPS_Device {
 				$errors[] = sprintf(
 					'power_max (%s W) ist größer als voltage_max * current_max * Kanäle (%s W) – Shopdaten prüfen.',
 					$this->power_max,
-					round( $expected_power * max( 1, (int) $this->meta['channels'] ), 2 )
+					round( $expected_power * max( 1, (int) ( $this->meta['channels'] ?? 1 ) ), 2 )
 				);
 				return $errors;
 			}

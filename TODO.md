@@ -4,6 +4,9 @@ Stand: 27.11.2026 · Grundlage: kompletter Repo-Stand (Commit `31fda45` + nicht 
 Geprüft: `node --test tests/*.test.js` → 29/29 grün. `php tests/eps-anfrage.test.php` lief nicht, weil auf
 dem Rechner kein PHP installiert ist (nur im Docker-Container).
 
+Erledigt am 27.11.2026 (Commit „P1-Bugs …“): alle mit [x] markierten Punkte. Die Multi-Select-Filter
+Schnittstellen und Betriebsarten sind eingebaut, haben aber noch keine Gerätedaten.
+
 Priorität: **P1** = falsches Ergebnis oder Datenverlust · **P2** = stört / bald nötig · **P3** = schön zu haben
 
 ---
@@ -12,7 +15,7 @@ Priorität: **P1** = falsches Ergebnis oder Datenverlust · **P2** = stört / ba
 
 ### Filter und Regler
 
-- [ ] **P1 – Regler ändern gewählte Werte ohne Hinweis.** Betrifft zwei Stellen:
+- [x] **P1 – Regler ändern gewählte Werte ohne Hinweis.** Betrifft zwei Stellen:
   - `admin-test-page.js` → `applyExtent()`: Ein aktiver, bewegter Regler wird auf die neue Spanne
     zusammengeschoben, wenn ein anderer Filter oder der Gerätetyp die Geräteauswahl einschränkt.
   - `class-eps-admin-test-page.php` → `get_range_value()`: Werte aus der URL werden auf die Spanne der
@@ -20,9 +23,9 @@ Priorität: **P1** = falsches Ergebnis oder Datenverlust · **P2** = stört / ba
     Geräte, die die Anforderung nicht erfüllen.
   - Das widerspricht der Regel in CLAUDE.md („nie stillschweigend ändern“). Lösung: Wert behalten und den
     Hinweis „Keine Geräte für diese Kombination“ zeigen.
-- [ ] **P1 – Options-Suche fehlt in der Live-Berechnung (JS).** `collectFieldState()` kennt den Typ `text`
+- [x] **P1 – Options-Suche fehlt in der Live-Berechnung (JS).** `collectFieldState()` kennt den Typ `text`
   nicht. Dadurch rechnen Reglergrenzen und Dropdown-Zähler so, als wäre keine Optionsnummer eingegeben.
-- [ ] **P1 – Typ `multiselect` wird nicht ausgewertet.** In `EPS_Filter::device_matches_registry_filters()`
+- [x] **P1 – Typ `multiselect` wird nicht ausgewertet.** In `EPS_Filter::device_matches_registry_filters()`
   fällt er in den `default`-Zweig und schließt nichts aus. Sobald Schnittstellen oder Betriebsarten
   eingetragen werden, wirkt der Filter, filtert aber nicht.
 - [ ] **P2 – Viele Filter sind wirkungslos, weil die Shopgeräte keine Werte dafür haben.**
@@ -44,7 +47,7 @@ Priorität: **P1** = falsches Ergebnis oder Datenverlust · **P2** = stört / ba
     (Consumer, Industrie, Automotive, Werkstatt). Jede Auswahl ergibt 0 Treffer.
   - Außerdem wird der Bereich ohne Hinweis ignoriert, sobald irgendein Registry-Filter aktiv ist (Modus 2a
     gewinnt gegen 2b).
-- [ ] **P2 – Die Konfliktprüfung U/I/P passt nicht zu echten Geräten.**
+- [x] **P2 – Die Konfliktprüfung U/I/P passt nicht zu echten Geräten.**
   - `EPS_Filter::detect_conflict()` verlangt P = U × I ±10 %. Gültige Autoranging-Anfragen wie
     60 V / 1000 A / 30 kW gelten damit als „Konflikt“.
   - Nur P > U × I + 10 % sollte als Konflikt gelten (gleiche Regel wie `power_rule = max`).
@@ -54,7 +57,7 @@ Priorität: **P1** = falsches Ergebnis oder Datenverlust · **P2** = stört / ba
 
 ### Schnellsuche (`eps-quick-search.js`)
 
-- [ ] **P1 – Der Tausenderpunkt wird als Dezimalpunkt gelesen.** „1.500 W“ ergibt 1,5 W (getestet).
+- [x] **P1 – Der Tausenderpunkt wird als Dezimalpunkt gelesen.** „1.500 W“ ergibt 1,5 W (getestet).
   Ein Punkt mit genau drei Ziffern danach sollte als Tausender gelten.
 - [ ] **P2 – Bei mehreren Spannungen gewinnt die letzte.** „Eingang 400V Ausgang 0-60V“ funktioniert nur
   zufällig. „Ausgang 60V, Eingang 400V“ ergibt 400 V. Wörter wie Eingang/Input/Netz sollten die Zahl
@@ -68,12 +71,12 @@ Priorität: **P1** = falsches Ergebnis oder Datenverlust · **P2** = stört / ba
 
 ### Anfrage (`class-eps-anfrage.php`)
 
-- [ ] **P1 – Fester Name für die Temp-Datei.** `senden()` schreibt immer `<tmp>/EPS-Anfrage.json`. Zwei
+- [x] **P1 – Fester Name für die Temp-Datei.** `senden()` schreibt immer `<tmp>/EPS-Anfrage.json`. Zwei
   Anfragen gleichzeitig überschreiben sich, und eine Kundin bekommt den Anhang eines anderen Kunden.
   Lösung: für jede Anfrage einen eigenen Unterordner anlegen (Dateiname bleibt `EPS-Anfrage.json`).
-- [ ] **P2 – Rückgabewerte werden nicht geprüft.** `file_put_contents()` kann scheitern, dann geht die Mail
+- [x] **P2 – Rückgabewerte werden nicht geprüft.** `file_put_contents()` kann scheitern, dann geht die Mail
   ohne Anhang raus. Bei einem Fehler von `wp_mail()` wird nichts protokolliert.
-- [ ] **P2 – Feste Texte passen nicht zu jeder Quelle.**
+- [x] **P2 – Feste Texte passen nicht zu jeder Quelle.**
   - Der Mailtext beginnt immer mit „Neue Anfrage über die Homepage“, auch bei Anfragen aus dem
     Konfigurator.
   - `betreff()` ergibt bei leerer oder unbekannter Quelle „über den Homepage“.
@@ -83,22 +86,22 @@ Priorität: **P1** = falsches Ergebnis oder Datenverlust · **P2** = stört / ba
 
 ### Daten und Validierung
 
-- [ ] **P2 – Optionskatalog veraltet.**
+- [x] **P2 – Optionskatalog veraltet.**
   - `options-catalog.php` hat 68 Optionen. Freigegeben sind 69: Nr. 69 „SC-Schnittstelle (EtherCAT,
     CANopen, Profibus)“ = 804069 fehlt.
   - Der Docblock nennt noch „Stand 16.11.“.
-- [ ] **P2 – Testgeräte verwenden echte Optionsnummern.** NT-9901 hat `[2, 6]`, IND-9902 hat `[4, 7]`.
+- [x] **P2 – Testgeräte verwenden echte Optionsnummern.** NT-9901 hat `[2, 6]`, IND-9902 hat `[4, 7]`.
   Früher waren das Testoptionen, heute sind es echte Optionen (19"-Einbaurahmen, Schrank …).
   Entweder leeren oder klar erkennbare Testnummern verwenden (Regel „Testdaten bleiben erkennbar“).
-- [ ] **P3 – PHP-Notice möglich.** `get_validation_errors()` liest `$this->meta['channels']` ohne `isset`.
+- [x] **P3 – PHP-Notice möglich.** `get_validation_errors()` liest `$this->meta['channels']` ohne `isset`.
 - [ ] **P3 – Ein Shopgerät hat keine Spannung** (`output_voltage` fehlt). Den Datenfehler im Shop klären.
 
 ### Technik und Repo
 
-- [ ] **P1 – Zeilenenden: 22 Dateien sind „geändert“, obwohl sich nichts geändert hat.** Ursache ist
+- [x] **P1 – Zeilenenden: 22 Dateien sind „geändert“, obwohl sich nichts geändert hat.** Ursache ist
   LF → CRLF (`git diff --ignore-cr-at-eol` ist leer). Lösung: `.gitattributes` mit `* text=auto eol=lf`
   anlegen, danach `git add --renormalize .`. Sonst werden echte Änderungen in diesem Rauschen übersehen.
-- [ ] **P2 – Doppeltes Einlesen der Gerätedaten.** `eps_get_shop_devices_stand()` liest die 733-KB-JSON bei
+- [x] **P2 – Doppeltes Einlesen der Gerätedaten.** `eps_get_shop_devices_stand()` liest die 733-KB-JSON bei
   jedem Aufruf neu ein, zusätzlich zu `eps_get_shop_devices()`. Den Stand im selben statischen Cache
   ablegen.
 - [ ] **P2 – Alle 751 Geräte stehen als Inline-JS in der Seite** (rund 700 KB). Für die Admin-Testseite ist
@@ -132,7 +135,7 @@ Priorität: **P1** = falsches Ergebnis oder Datenverlust · **P2** = stört / ba
   gelten, ausblenden und behalten (heute nur in der Testseite gelöst).
 
 ### 18 Filter
-- [ ] **P1 – Multi-Select-Filter umsetzen** (Registry, Filterlogik PHP + JS, Oberfläche):
+- [x] **P1 – Multi-Select-Filter umsetzen** (Registry, Filterlogik PHP + JS, Oberfläche):
   - `interfaces` (Schnittstellen): USB / Ethernet / RS232 / CAN / Profibus / EtherCAT / GPIB / Modbus,
     jeweils mit Zustand Standard / Option / nicht vorhanden (laut Werte-Kategorisierung).
   - `operating_modes` (Betriebsarten): CV / CC / CP / CR / CC+-.
@@ -203,9 +206,9 @@ Priorität: **P1** = falsches Ergebnis oder Datenverlust · **P2** = stört / ba
 
 ## 3. Vorschläge zum Aufräumen
 
-- [ ] **`.gitattributes` anlegen und Zeilenenden normalisieren.** Das kommt als Erstes, als eigener Commit
+- [x] **`.gitattributes` anlegen und Zeilenenden normalisieren.** Das kommt als Erstes, als eigener Commit
   (siehe Bug P1).
-- [ ] **Dokumentation aktualisieren:**
+- [ ] **Dokumentation aktualisieren** (CLAUDE.md und README erledigt 27.11., Plugin-Header offen)**:**
   - CLAUDE.md: Optionskatalog „1 bis 12“ → „1 bis 69“.
   - README: „Status: nur Grundgerüst“ und „Stand 27.10.2026“ sind veraltet; die Daten sind vom
     02.11.2026.
@@ -236,7 +239,7 @@ Priorität: **P1** = falsches Ergebnis oder Datenverlust · **P2** = stört / ba
   `tools/`, damit Excel und Plugin nicht auseinanderlaufen (siehe 68 vs. 69).
 - [ ] **Inline-Styles entfernen.** In `class-eps-admin-anfrage-page.php` die Styles ins CSS verschieben und
   die `phpcs:ignore`-Ausgaben durch `wp_kses_post` bzw. `esc_attr` direkt ersetzen.
-- [ ] **PHP-Tests im Docker laufen lassen.** Auf dem Rechner gibt es kein PHP. Ein Skript, z. B.
+- [ ] **PHP-Tests im Docker laufen lassen** (`tests/filter.test.php` angelegt, Aufruf in CLAUDE.md – CI offen)**.** Auf dem Rechner gibt es kein PHP. Ein Skript, z. B.
   `docker compose exec wordpress php …/tests/eps-anfrage.test.php`, in README und CLAUDE.md
   dokumentieren. Zusätzlich Tests für `EPS_Device::is_valid()` und `EPS_Filter::by_registry()`
   (cover/within/applies_to/fehlendes Attribut).

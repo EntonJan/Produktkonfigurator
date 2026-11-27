@@ -18,10 +18,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  *                "dropdown" (feste Werteliste, Einfachauswahl), "boolean"
  *                (Checkbox "nur Geräte mit ..."), "multiselect" (mehrere
  *                Werte gleichzeitig) oder "text" (Freitext-/SKU-Suche).
- *                "multiselect" und "text" (außer der bereits bestehenden
- *                SKU-Suche) sind für künftige Filter vorgesehen (siehe
- *                Werte-Kategorisierung).
- * - options:     Nur bei "dropdown" (und "entry"): Liste möglicher Werte als
+ *                "multiselect": das Gerät führt eine Liste von Werten
+ *                (z. B. ["usb", "ethernet"]); ALLE gewählten Werte müssen
+ *                darin enthalten sein (UND-Verknüpfung). Bei Schnittstellen
+ *                zählt "Standard" und "Option" als vorhanden – den genauen
+ *                Zustand führt später meta (Weclapp).
+ * - options:     Nur bei "dropdown", "multiselect" (und "entry"): Liste möglicher Werte als
  *                key => [label_de, label_en]. "Alle" (keine Einschränkung)
  *                ist implizit der leere String und wird nicht als eigene
  *                Option geführt.
@@ -293,6 +295,80 @@ function eps_get_filters_config() {
 			'label_en'   => 'Bidirectional',
 			'unit'       => '',
 			'applies_to' => array(),
+		),
+
+		'interfaces'          => array(
+			'key'        => 'interfaces',
+			'type'       => 'multiselect',
+			'label_de'   => 'Schnittstellen',
+			'label_en'   => 'Interfaces',
+			'unit'       => '',
+			'applies_to' => array(),
+			'options'    => array(
+				'usb'      => array(
+					'label_de' => 'USB',
+					'label_en' => 'USB',
+				),
+				'ethernet' => array(
+					'label_de' => 'Ethernet',
+					'label_en' => 'Ethernet',
+				),
+				'rs232'    => array(
+					'label_de' => 'RS232',
+					'label_en' => 'RS232',
+				),
+				'can'      => array(
+					'label_de' => 'CAN',
+					'label_en' => 'CAN',
+				),
+				'profibus' => array(
+					'label_de' => 'Profibus',
+					'label_en' => 'Profibus',
+				),
+				'ethercat' => array(
+					'label_de' => 'EtherCAT',
+					'label_en' => 'EtherCAT',
+				),
+				'gpib'     => array(
+					'label_de' => 'GPIB',
+					'label_en' => 'GPIB',
+				),
+				'modbus'   => array(
+					'label_de' => 'Modbus',
+					'label_en' => 'Modbus',
+				),
+			),
+		),
+
+		'operating_modes'     => array(
+			'key'        => 'operating_modes',
+			'type'       => 'multiselect',
+			'label_de'   => 'Betriebsarten',
+			'label_en'   => 'Operating Modes',
+			'unit'       => '',
+			'applies_to' => array(),
+			'options'    => array(
+				'cv'    => array(
+					'label_de' => 'CV (Konstantspannung)',
+					'label_en' => 'CV (constant voltage)',
+				),
+				'cc'    => array(
+					'label_de' => 'CC (Konstantstrom)',
+					'label_en' => 'CC (constant current)',
+				),
+				'cp'    => array(
+					'label_de' => 'CP (Konstantleistung)',
+					'label_en' => 'CP (constant power)',
+				),
+				'cr'    => array(
+					'label_de' => 'CR (Konstantwiderstand)',
+					'label_en' => 'CR (constant resistance)',
+				),
+				'cc_pm' => array(
+					'label_de' => 'CC+-',
+					'label_en' => 'CC+-',
+				),
+			),
 		),
 
 		// Options-Suche: Freitext mit mehreren Nummern (UND-Verknüpfung,

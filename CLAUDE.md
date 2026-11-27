@@ -22,6 +22,10 @@ Entwicklung per Docker: `docker compose up -d`, Aufruf über
     muss den GESAMTEN gewählten Bereich abdecken.
   - `within`: Das Gerät hat einen Einzelwert (z. B. Strommaximum), der
     innerhalb von [von, bis] liegen muss.
+- Mehrfachauswahl (`multiselect`, z. B. Schnittstellen, Betriebsarten): Das
+  Gerät führt eine Werteliste, ALLE gewählten Werte müssen enthalten sein (UND).
+  Filterlogik gibt es in PHP (`EPS_Filter`) und JS (`admin-test-page.js`) –
+  beide immer gemeinsam ändern.
 - Nur gültige Geräte (`EPS_Device::is_valid()`) erscheinen in Ergebnissen.
   `NT-9901`, `IND-9902`, `LG-9903` sind bewusst ungültige Testgeräte und
   bleiben es (strenge Regel P ≈ U × I ±10 %). Shopgeräte (`meta.power_rule =
@@ -71,8 +75,8 @@ für Zeichen der `.txt`-Datei entsprechen. Vorschau zum Ausprobieren: Admin „K
 
 ## Optionen-Katalog
 Zentraler Katalog (`eps_get_options_catalog()`, `includes/options-catalog.php`) mit den echten EPS-Optionen:
-68 Optionen, lückenlos nummeriert 1 bis 68 (Quelle: `Optionskatalog-800000er_ab-2018.xlsx`, Chef-Freigabe 12.11.2026,
-Stand nach Umbau 16.11.2026; Zubehör ist darin aufgegangen, es gibt keine 5xx-Nummern mehr). Artikelnummer in
+69 Optionen, lückenlos nummeriert 1 bis 69 (Quelle: `Optionskatalog-800000er_ab-2018.xlsx`, Chef-Freigabe 12.11.2026,
+Stand nach Umbau 16.11. und Ergänzung 26.11.2026 (Nr. 69 SC-Schnittstelle = 804069); Zubehör ist darin aufgegangen, es gibt keine 5xx-Nummern mehr). Artikelnummer in
 Weclapp = `80` + Kategorie-Ziffer (2 AC-DC, 3 E-Lasten, 4 AC-AC, 5 DC-DC, 6 DC-AC, 7 Lade/USV) + Optionsnummer
 3-stellig, z. B. 802001; `articles` führt sie je Gerätetyp nur dort, wo die Option vorkommt. Englische Namen sind
 Übersetzungsvorschläge. Jedes Gerät führt nur die für es tatsächlich verfügbaren Nummern als Teilmenge
@@ -87,7 +91,10 @@ Alle Bezeichnungen (Filter, Optionen, Gerätetypen) existieren als
 
 ## Arbeitsweise
 Änderungen immer im laufenden Docker-Setup testen (nicht nur Syntaxcheck)
-und das Ergebnis berichten. Testdaten bleiben klar als Testdaten
+und das Ergebnis berichten. Tests: `node --test tests/*.test.js`, `php tests/eps-anfrage.test.php`,
+`php tests/filter.test.php`. Auf dem EPS-Rechner gibt es kein PHP – dann über das WordPress-Image:
+`docker compose run --rm --no-deps -v "${PWD}:/repo" -w /repo wordpress php tests/filter.test.php`.
+Zeilenenden sind per `.gitattributes` auf LF festgelegt. Offene Punkte: `TODO.md`. Testdaten bleiben klar als Testdaten
 erkennbar (z. B. Testoptionen, offensichtlich ungültige Geräte). Shopdaten
 aktualisieren: EPS-Produktsuche starten („Shop neu einlesen“), dann
 `python tools/shop-import.py <…/EPS-Produktsuche-Daten/shopdaten.json>`. Seit 02.11.2026 gilt bei Abweichungen der

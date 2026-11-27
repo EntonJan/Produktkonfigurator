@@ -48,8 +48,17 @@
 
 	var TOKEN = /(^|[^\w.,])(\d+(?:[.,]\d+)?)\s*(?:(?:-|–|bis|to|\.\.\.?|…)\s*(\d+(?:[.,]\d+)?)\s*)?([kKMm]?)(VA|V|A|W)(AC|DC|ac|dc|rms|eff)?(?![a-zA-Z])/g;
 
+	/**
+	 * Zahl aus dem Freitext. Komma = Dezimaltrenner („1,5 kW“). Ein Punkt mit
+	 * genau drei Ziffern danach ist ein Tausenderpunkt („1.500 W“ = 1500 W),
+	 * außer bei führender 0 („0.500 V“ = 0,5 V).
+	 */
 	function num( s ) {
-		return parseFloat( String( s ).replace( ',', '.' ) );
+		s = String( s );
+		if ( /^[1-9]\d{0,2}(\.\d{3})+$/.test( s ) ) {
+			return parseFloat( s.replace( /\./g, '' ) );
+		}
+		return parseFloat( s.replace( ',', '.' ) );
 	}
 
 	/** Wunsch + 20 %, aufgerundet (1-2-5-Reihe bis 100, darüber 250er-Schritte). */

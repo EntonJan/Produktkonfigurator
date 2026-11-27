@@ -7,7 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Katalog aller Geräte-Optionen (Zusatzausstattung) von EPS.
  *
  * Quelle: Optionskatalog-800000er_ab-2018.xlsx, vom Chef am 12.11.2026 freigegeben, Stand nach dem Umbau vom
- * 16.11.2026: 68 Optionen, durchgehend nummeriert von 1 bis 68 (Integer, lückenlos), Zubehör ist darin aufgegangen.
+ * 26.11.2026: 69 Optionen, durchgehend nummeriert von 1 bis 69 (Integer, lückenlos), Zubehör ist darin aufgegangen.
  * Die englischen Bezeichnungen sind Übersetzungsvorschläge und in Weclapp noch zu prüfen.
  *
  * Artikelnummern: 80 + Kategorie-Ziffer + Optionsnummer (3-stellig), z. B. Option 1 Wasserkühlung = 802001 (AC-DC).
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * nur dort, wo die Option bei Geräten dieser Kategorie vorkommt.
  *
  * Jedes Gerät führt in $attributes['option_numbers'] nur die für dieses Produkt tatsächlich verfügbaren Nummern als
- * Teilmenge dieses Katalogs (siehe mock-devices.php). Die Options-Suche (Textfeld, siehe
+ * Teilmenge dieses Katalogs (kommt mit den Weclapp-Daten; Shopgeräte haben noch keine). Die Options-Suche (Textfeld, siehe
  * EPS_Admin_Test_Page::render_options_search_field()) vergleicht eingegebene Nummern exakt gegen diesen Katalog
  * bzw. gegen die Nummern eines Geräts.
  *
@@ -362,6 +362,11 @@ function eps_get_options_catalog() {
 			'label_de'  => 'Überlastfähigkeit',
 			'label_en'  => 'Overload capability',
 			'articles'  => array( 'ac_ac' => array( 804068 ) ),
+		),
+		69 => array(
+			'label_de'  => 'SC-Schnittstelle (EtherCAT, CANopen, Profibus)',
+			'label_en'  => 'SC interface (EtherCAT, CANopen, Profibus)',
+			'articles'  => array( 'ac_ac' => array( 804069 ) ),
 		),
 	);
 }

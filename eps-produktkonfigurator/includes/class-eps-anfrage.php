@@ -191,13 +191,22 @@ class EPS_Anfrage {
 	 * Betreff der Anfrage-Mail.
 	 */
 	public static function betreff( array $d ) {
-		$quelle = self::QUELLEN[ $d['quelle'] ] ?? 'Homepage';
-		$wer    = trim( $d['kunde']['firma'] . ' ' . $d['kunde']['rechtsform'] );
+		$wer = trim( $d['kunde']['firma'] . ' ' . $d['kunde']['rechtsform'] );
 		if ( '' === $wer ) {
 			$wer = trim( $d['kunde']['vorname'] . ' ' . $d['kunde']['nachname'] );
 		}
-		return 'Anfrage über ' . ( 'anfrageformular' === $d['quelle'] ? 'die Homepage' : 'den ' . $quelle )
+		return 'Anfrage über ' . self::ueber( $d['quelle'] )
 			. ( '' !== $wer ? ' – ' . $wer : '' ) . ' (' . $d['anfrage_nr'] . ')';
+	}
+
+	/**
+	 * „den Produktkonfigurator“ / „den Shop“ / „die Homepage“ (Anfragefeld, leere oder unbekannte Quelle).
+	 */
+	private static function ueber( $quelle ) {
+		if ( 'produktkonfigurator' === $quelle || 'shop' === $quelle ) {
+			return 'den ' . self::QUELLEN[ $quelle ];
+		}
+		return 'die Homepage';
 	}
 
 	/**
@@ -208,15 +217,33 @@ class EPS_Anfrage {
 	public static function senden( array $d ) {
 		$d          = self::normalisieren( $d );
 		$empfaenger = apply_filters( 'eps_anfrage_empfaenger', get_option( 'eps_anfrage_empfaenger', get_option( 'admin_email' ) ) );
-		$text       = "Neue Anfrage über die Homepage. Bitte mit der EPS-Produktsuche bearbeiten.\n\n" . self::als_text( $d ) . "\n";
-		$datei      = trailingslashit( get_temp_dir() ) . self::ANHANG;
-		file_put_contents( $datei, self::als_json( $d ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		$text       = 'Neue Anfrage über ' . self::ueber( $d['quelle'] ) . ". Bitte mit der EPS-Produktsuche bearbeiten.\n\n" . self::als_text( $d ) . "\n";
+
+		// Eigener Ordner je Anfrage: Der Anhang muss „EPS-Anfrage.json“ heißen, darf sich aber bei zwei
+		// gleichzeitigen Anfragen nicht gegenseitig überschreiben.
+		$ordner = trailingslashit( get_temp_dir() ) . 'eps-anfrage-' . strtolower( bin2hex( random_bytes( 8 ) ) );
+		$datei  = $ordner . '/' . self::ANHANG;
+		$anhang = array();
+		if ( wp_mkdir_p( $ordner ) && false !== file_put_contents( $datei, self::als_json( $d ) ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions
+			$anhang[] = $datei;
+		} else {
+			// Ohne Anhang trotzdem senden: Der Textblock im Mailtext enthält alle Daten.
+			error_log( 'EPS-Anfrage ' . $d['anfrage_nr'] . ': Anhang konnte nicht geschrieben werden (' . $datei . ')' ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions
+		}
 		$kopf = array( 'Content-Type: text/plain; charset=UTF-8' );
 		if ( filter_var( $d['kunde']['email'], FILTER_VALIDATE_EMAIL ) ) {
 			$kopf[] = 'Reply-To: ' . $d['kunde']['email'];
 		}
-		$ok = wp_mail( $empfaenger, self::betreff( $d ), $text, $kopf, array( $datei ) );
-		wp_delete_file( $datei );
+		$ok = wp_mail( $empfaenger, self::betreff( $d ), $text, $kopf, $anhang );
+		if ( $anhang ) {
+			wp_delete_file( $datei );
+		}
+		if ( is_dir( $ordner ) ) {
+			rmdir( $ordner ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		}
+		if ( ! $ok ) {
+			error_log( 'EPS-Anfrage ' . $d['anfrage_nr'] . ': wp_mail hat die Mail nicht angenommen' ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions
+		}
 		return $ok;
 	}
 

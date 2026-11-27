@@ -2,7 +2,7 @@
 /**
  * ACHTUNG: TEMPORÄRE TESTSEITE.
  *
- * Diese Klasse dient ausschließlich dazu, die Mock-Geräte und ihre
+ * Diese Klasse dient ausschließlich dazu, die Geräte (Shop + Testgeräte) und ihre
  * Validierung (EPS_Device::is_valid()) während der Entwicklung im
  * Browser zu überprüfen, ohne Code lesen zu müssen.
  *
@@ -183,7 +183,11 @@ class EPS_Admin_Test_Page {
 			return $fallback;
 		}
 
-		return max( $min, min( $max, (float) $raw ) );
+		// Bewusst NICHT auf [$min, $max] kürzen: ein gewählter Wert (z. B. aus
+		// „In Filter übernehmen“) wird nie stillschweigend geändert. Liegt er
+		// außerhalb der Daten, wird stattdessen die Reglerspanne erweitert
+		// und es erscheint ggf. „Keine Geräte für diese Kombination“.
+		return (float) $raw;
 	}
 
 	/**
@@ -487,6 +491,32 @@ class EPS_Admin_Test_Page {
 	}
 
 	/**
+	 * Rendert eine Mehrfachauswahl (Checkbox-Gruppe, GET eps_<key>[]).
+	 * Alle gewählten Werte müssen beim Gerät vorhanden sein (UND).
+	 *
+	 * @param string   $label    Sichtbares Label.
+	 * @param string   $field_key Registry-Key.
+	 * @param array    $options  Options-Keys => [label_de, label_en].
+	 * @param string[] $selected Gewählte Options-Keys.
+	 */
+	private function render_multiselect_field( $label, $field_key, array $options, array $selected ) {
+		?>
+		<fieldset class="eps-multiselect-field" data-field="<?php echo esc_attr( $field_key ); ?>">
+			<legend><?php echo esc_html( $label ); ?> <span class="description"><?php esc_html_e( '(alle gewählten müssen vorhanden sein)', 'eps-produktkonfigurator' ); ?></span></legend>
+			<?php foreach ( $options as $option_key => $option ) : ?>
+				<label class="eps-multiselect-option">
+					<input type="checkbox" name="eps_<?php echo esc_attr( $field_key ); ?>[]" value="<?php echo esc_attr( $option_key ); ?>" <?php checked( in_array( $option_key, $selected, true ) ); ?> />
+					<?php echo esc_html( $option['label_de'] ); ?>
+				</label>
+			<?php endforeach; ?>
+			<p class="eps-range-no-devices" hidden>
+				<?php esc_html_e( 'Keine Geräte für diese Kombination.', 'eps-produktkonfigurator' ); ?>
+			</p>
+		</fieldset>
+		<?php
+	}
+
+	/**
 	 * Rendert das Options-Suchfeld: Freitext mit mehreren, durch Komma oder
 	 * Leerzeichen getrennten Optionsnummern (UND-Verknüpfung, exakter
 	 * Zahlenvergleich gegen $attributes['option_numbers'] - siehe
@@ -611,6 +641,7 @@ class EPS_Admin_Test_Page {
 		$dropdown_defs = array();
 		$boolean_defs  = array();
 		$text_defs     = array();
+		$multi_defs    = array();
 		foreach ( $filters_config as $key => $filter_def ) {
 			if ( 'slider' === $filter_def['type'] ) {
 				$slider_defs[ $key ] = $filter_def;
@@ -620,6 +651,8 @@ class EPS_Admin_Test_Page {
 				$boolean_defs[ $key ] = $filter_def;
 			} elseif ( 'text' === $filter_def['type'] ) {
 				$text_defs[ $key ] = $filter_def;
+			} elseif ( 'multiselect' === $filter_def['type'] ) {
+				$multi_defs[ $key ] = $filter_def;
 			}
 		}
 
@@ -645,9 +678,9 @@ class EPS_Admin_Test_Page {
 		$sku_query      = isset( $_GET['eps_sku'] ) ? trim( sanitize_text_field( wp_unslash( $_GET['eps_sku'] ) ) ) : '';
 		$has_sku_search = ( '' !== $sku_query );
 
-		// Gerätetyp: die "Einstiegsfrage". Gilt unabhängig vom gewählten
-		// Modus (SKU-Suche, Regler, Anwendungsbereich) als Hart-Filter -
-		// jeder Modus arbeitet nur innerhalb der Geräte des gewählten Typs.
+		// Gerätetyp: die "Einstiegsfrage". Hart-Filter für Regler, Dropdowns
+		// und Anwendungsbereich - die SKU-Suche ignoriert ihn bewusst und
+		// durchsucht alle gültigen Geräte (siehe CLAUDE.md).
 		$selected_device_type = $this->get_selected_device_type( $device_type_options );
 		$type_filtered_devices = ( '' !== $selected_device_type )
 			? array_values(
@@ -661,7 +694,7 @@ class EPS_Admin_Test_Page {
 			: $all_devices;
 
 		// Für jeden Slider-Filter: Regler-Grenzen aus den tatsächlichen
-		// Werten ALLER Mock-Geräte ableiten (nicht nur des gewählten Typs -
+		// Werten ALLER Geräte ableiten (nicht nur des gewählten Typs -
 		// die Grenzen sollen weit genug sein, dass ein Typwechsel im Browser
 		// live nachjustieren kann), GET-Werte lesen und Aktiv-Status prüfen.
 		$slider_state = array();
@@ -673,6 +706,10 @@ class EPS_Admin_Test_Page {
 			$from   = $this->get_range_value( 'eps_' . $key . '_from', $bounds['min'], $bounds['max'], $bounds['min'] );
 			$to     = $this->get_range_value( 'eps_' . $key . '_to', $bounds['min'], $bounds['max'], $bounds['max'] );
 			$active = $this->is_filter_active( 'eps_' . $key . '_active' );
+
+			// Reglerspanne so erweitern, dass der gewählte Wert darstellbar bleibt.
+			$bounds['min'] = min( $bounds['min'], $this->round_to_step( min( $from, $to ), $step, 'down' ) );
+			$bounds['max'] = max( $bounds['max'], $this->round_to_step( max( $from, $to ), $step, 'up' ) );
 
 			$slider_state[ $key ] = array(
 				'def'      => $filter_def,
@@ -738,6 +775,24 @@ class EPS_Admin_Test_Page {
 			);
 		}
 
+		// Mehrfachauswahl (Schnittstellen, Betriebsarten): Checkboxen
+		// eps_<key>[]; nur bekannte Options-Keys werden übernommen.
+		$multi_state = array();
+		foreach ( $multi_defs as $key => $filter_def ) {
+			$raw    = isset( $_GET[ 'eps_' . $key ] ) ? (array) wp_unslash( $_GET[ 'eps_' . $key ] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+			$values = array();
+			foreach ( $raw as $value ) {
+				$value = sanitize_key( $value );
+				if ( isset( $filter_def['options'][ $value ] ) && ! in_array( $value, $values, true ) ) {
+					$values[] = $value;
+				}
+			}
+			$multi_state[ $key ] = array(
+				'def'    => $filter_def,
+				'values' => $values,
+			);
+		}
+
 		$has_registry_filter = false;
 		$active_filters       = array();
 
@@ -777,6 +832,16 @@ class EPS_Admin_Test_Page {
 			$has_registry_filter    = true;
 			$active_filters[ $key ] = array(
 				'numbers' => $state['numbers'],
+			);
+		}
+
+		foreach ( $multi_state as $key => $state ) {
+			if ( empty( $state['values'] ) ) {
+				continue;
+			}
+			$has_registry_filter    = true;
+			$active_filters[ $key ] = array(
+				'values' => $state['values'],
 			);
 		}
 
@@ -948,6 +1013,19 @@ class EPS_Admin_Test_Page {
 					<?php endforeach; ?>
 				</div>
 
+				<div>
+					<?php foreach ( $multi_state as $key => $state ) : ?>
+						<?php
+						$this->render_multiselect_field(
+							$state['def']['label_de'],
+							$key,
+							$state['def']['options'],
+							$state['values']
+						);
+						?>
+					<?php endforeach; ?>
+				</div>
+
 				<p>
 					<button type="submit" class="button button-primary"><?php esc_html_e( 'Filtern', 'eps-produktkonfigurator' ); ?></button>
 				</p>
@@ -998,6 +1076,15 @@ class EPS_Admin_Test_Page {
 							$state['def']['label_de'],
 							implode( ', ', $state['numbers'] )
 						);
+					}
+				}
+				foreach ( $multi_state as $key => $state ) {
+					if ( ! empty( $state['values'] ) ) {
+						$labels = array();
+						foreach ( $state['values'] as $value ) {
+							$labels[] = $state['def']['options'][ $value ]['label_de'];
+						}
+						$active_filter_labels[] = sprintf( '%1$s (%2$s)', $state['def']['label_de'], implode( ' + ', $labels ) );
 					}
 				}
 				$active_mode_label = sprintf(

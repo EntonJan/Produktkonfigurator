@@ -132,6 +132,7 @@ class EPS_Filter {
 	 *                                     Dropdown: ['value' => string]
 	 *                                     Boolean:  true (reine Präsenz genügt)
 	 *                                     Text:     ['numbers' => int[]] (UND-Verknüpfung)
+	 *                                     Multiselect: ['values' => string[]] (UND-Verknüpfung)
 	 *
 	 * @return EPS_Device[]
 	 */
@@ -219,9 +220,19 @@ class EPS_Filter {
 					}
 					break;
 
+				case 'multiselect':
+					// Mehrfachauswahl (z. B. Schnittstellen): ALLE gewählten
+					// Werte müssen in der Werteliste des Geräts stehen.
+					$device_values = (array) $device_value;
+					foreach ( (array) $filter_value['values'] as $requested_value ) {
+						if ( ! in_array( $requested_value, $device_values, true ) ) {
+							return false;
+						}
+					}
+					break;
+
 				default:
-					// Künftige Filtertypen (z. B. multiselect) werden hier noch
-					// nicht ausgewertet - absichtlich kein Ausschluss.
+					// Unbekannter Filtertyp: absichtlich kein Ausschluss.
 					break;
 			}
 		}
@@ -231,13 +242,13 @@ class EPS_Filter {
 
 	/**
 	 * Erkennt, ob die vom Nutzer gewählten Strom-, Spannungs- und
-	 * Leistungswerte elektrisch nicht zusammenpassen (power soll ca.
-	 * current * voltage entsprechen, gleiche Toleranz wie EPS_Device).
+	 * Leistungswerte elektrisch unmöglich sind: Ein Gerät kann höchstens
+	 * U × I liefern (+10 % Toleranz wie bei EPS_Device). WENIGER Leistung
+	 * als U × I ist dagegen normal (Autoranging, z. B. 60 V / 1000 A /
+	 * 30 kW) und kein Konflikt.
 	 *
-	 * Der Check greift nur, wenn bei allen drei Reglern beide Enden exakt
-	 * gleich sind (also ein einzelner konkreter Wert statt eines Bereichs
-	 * gewählt wurde) - bei echten Bereichen ist ein Konflikt-Check nicht
-	 * sinnvoll und die Methode gibt null zurück.
+	 * Der Check greift nur, wenn bei allen drei Reglern beide Enden gleich
+	 * sind (ein konkreter Wert statt eines Bereichs) - sonst null.
 	 *
 	 * @param float|null $current_from Untere Stromgrenze in Ampere.
 	 * @param float|null $current_to   Obere Stromgrenze in Ampere.
@@ -246,51 +257,36 @@ class EPS_Filter {
 	 * @param float|null $power_from   Untere Leistungsgrenze in Watt.
 	 * @param float|null $power_to     Obere Leistungsgrenze in Watt.
 	 *
-	 * @return string|null Erklärtext bei Konflikt, sonst null (kein Konflikt oder kein Einzelwert).
+	 * @return string|null Erklärtext bei Konflikt, sonst null.
 	 */
 	public static function detect_conflict( ?float $current_from, ?float $current_to, ?float $voltage_from, ?float $voltage_to, ?float $power_from, ?float $power_to ) {
 		if ( null === $current_from || null === $current_to || null === $voltage_from || null === $voltage_to || null === $power_from || null === $power_to ) {
 			return null;
 		}
 
-		$is_exact_value = ( $current_from === $current_to ) && ( $voltage_from === $voltage_to ) && ( $power_from === $power_to );
+		$same = function ( $a, $b ) {
+			return abs( $a - $b ) < 1e-9;
+		};
 
-		if ( ! $is_exact_value ) {
+		if ( ! ( $same( $current_from, $current_to ) && $same( $voltage_from, $voltage_to ) && $same( $power_from, $power_to ) ) ) {
 			return null;
 		}
 
-		$current = $current_from;
-		$voltage = $voltage_from;
-		$power   = $power_from;
+		$current   = $current_from;
+		$voltage   = $voltage_from;
+		$power     = $power_from;
+		$max_power = $current * $voltage * ( 1 + EPS_Device::POWER_TOLERANCE );
 
-		$expected_power = $current * $voltage;
-
-		if ( 0.0 === $expected_power ) {
-			if ( 0.0 === $power ) {
-				return null;
-			}
-
-			return sprintf(
-				'Konflikt: Bei %s V und %s A wird eine Leistung von 0 W erwartet, angegeben sind %s W.',
-				$voltage,
-				$current,
-				$power
-			);
-		}
-
-		$deviation = abs( $power - $expected_power ) / $expected_power;
-
-		if ( $deviation <= EPS_Device::POWER_TOLERANCE ) {
+		if ( $power <= $max_power + 1e-9 ) {
 			return null;
 		}
 
 		return sprintf(
-			'Konflikt: Bei %s V und %s A werden ca. %s W erwartet, angegeben sind %s W (Abweichung %s%%).',
+			'Konflikt: Bei %s V und %s A sind höchstens ca. %s W möglich (U × I), angegeben sind %s W.',
 			$voltage,
 			$current,
-			round( $expected_power, 2 ),
-			$power,
-			round( $deviation * 100, 1 )
+			round( $current * $voltage, 2 ),
+			$power
 		);
 	}
 }

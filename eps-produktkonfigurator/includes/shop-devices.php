@@ -4,36 +4,42 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * Liest data/shop-devices.json einmal pro Seitenaufruf (statischer Cache).
+ *
+ * @return array Dekodierte Datei, leeres Array bei Fehler.
+ */
+function eps_get_shop_data() {
+	static $data = null;
+
+	if ( null === $data ) {
+		$file = EPS_PRODUKTKONFIGURATOR_PLUGIN_DIR . 'data/shop-devices.json';
+		$data = is_readable( $file ) ? json_decode( (string) file_get_contents( $file ), true ) : array(); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+		if ( ! is_array( $data ) ) {
+			$data = array();
+		}
+	}
+
+	return $data;
+}
+
+/**
  * Echte Geräte aus dem EPS-Onlineshop (www.eps-germany.de/shop).
  *
  * Quelle: data/shop-devices.json, erzeugt mit tools/shop-import.py aus den
- * Shopdaten der EPS-Produktsuche. Ersetzt die früheren erfundenen
- * Mock-Geräte; später kommt dieselbe Struktur aus der Weclapp-API.
+ * Shopdaten der EPS-Produktsuche. Später kommt dieselbe Struktur aus der
+ * Weclapp-API.
  *
  * @return EPS_Device[]
  */
 function eps_get_shop_devices() {
 	static $devices = null;
 
-	if ( null !== $devices ) {
-		return $devices;
-	}
-
-	$devices = array();
-	$file    = EPS_PRODUKTKONFIGURATOR_PLUGIN_DIR . 'data/shop-devices.json';
-
-	if ( ! is_readable( $file ) ) {
-		return $devices;
-	}
-
-	$data = json_decode( (string) file_get_contents( $file ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
-
-	if ( ! is_array( $data ) || empty( $data['devices'] ) ) {
-		return $devices;
-	}
-
-	foreach ( $data['devices'] as $device_data ) {
-		$devices[] = new EPS_Device( $device_data );
+	if ( null === $devices ) {
+		$devices = array();
+		$data    = eps_get_shop_data();
+		foreach ( (array) ( $data['devices'] ?? array() ) as $device_data ) {
+			$devices[] = new EPS_Device( $device_data );
+		}
 	}
 
 	return $devices;
@@ -45,15 +51,9 @@ function eps_get_shop_devices() {
  * @return string
  */
 function eps_get_shop_devices_stand() {
-	$file = EPS_PRODUKTKONFIGURATOR_PLUGIN_DIR . 'data/shop-devices.json';
+	$data = eps_get_shop_data();
 
-	if ( ! is_readable( $file ) ) {
-		return '';
-	}
-
-	$data = json_decode( (string) file_get_contents( $file ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
-
-	return is_array( $data ) && isset( $data['stand'] ) ? (string) $data['stand'] : '';
+	return isset( $data['stand'] ) ? (string) $data['stand'] : '';
 }
 
 /**

@@ -201,3 +201,9 @@
 .eps-qs-results tr.eps-qs-slightly_below td { color: #8a8f98; }
 .eps-qs-results td:first-child,
 .eps-qs-results td:nth-child(8) { white-space: nowrap; }
+
+/* Mehrfachauswahl (Schnittstellen, Betriebsarten) */
+.eps-multiselect-field { margin: 12px 0; padding: 8px 12px; border: 1px solid #dcdcde; background: #fff; max-width: 720px; }
+.eps-multiselect-field legend { font-weight: 600; padding: 0 4px; }
+.eps-multiselect-option { display: inline-block; margin: 4px 16px 4px 0; }
+.eps-multiselect-option input:disabled + * , .eps-multiselect-option:has(input:disabled) { color: #a7aaad; }
