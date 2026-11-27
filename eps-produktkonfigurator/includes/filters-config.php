@@ -23,6 +23,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  *                enthalten sein (UND-Verknüpfung). Schnittstellen laufen
  *                NICHT hierüber, sondern über die Optionsnummern
  *                (Entscheidung 18.11.2026, siehe CLAUDE.md).
+ *                Dropdown: Hat ein Gerät MEHRERE Werte (Liste, z. B. Ausgangsfrequenz
+ *                ["hz_50", "hz_60"]), passt es, wenn der gewählte Wert dabei ist.
  * - options:     Nur bei "dropdown", "multiselect" (und "entry"): Liste möglicher Werte als
  *                key => [label_de, label_en]. "Alle" (keine Einschränkung)
  *                ist implizit der leere String und wird nicht als eigene
@@ -167,6 +169,10 @@ function eps_get_filters_config() {
 					'label_de' => 'TFT Touch Display',
 					'label_en' => 'TFT Touch Display',
 				),
+				'lcd_led'            => array(
+					'label_de' => 'LCD/LED',
+					'label_en' => 'LCD/LED',
+				),
 			),
 		),
 
@@ -183,8 +189,16 @@ function eps_get_filters_config() {
 					'label_en' => 'Fan',
 				),
 				'water_cooling_option' => array(
-					'label_de' => 'Option Wasserkühlung',
-					'label_en' => 'Water Cooling Option',
+					'label_de' => 'Lüfter, Wasserkühlung als Option',
+					'label_en' => 'Fan, water cooling as option',
+				),
+				'water'                => array(
+					'label_de' => 'Wasserkühlung',
+					'label_en' => 'Water cooling',
+				),
+				'convection'           => array(
+					'label_de' => 'Konvektion (ohne Lüfter)',
+					'label_en' => 'Convection (fanless)',
 				),
 			),
 		),
@@ -258,6 +272,10 @@ function eps_get_filters_config() {
 				'master_slave'  => array(
 					'label_de' => 'Master-Slave',
 					'label_en' => 'Master-Slave',
+				),
+				'standard'      => array(
+					'label_de' => 'Standard',
+					'label_en' => 'Standard',
 				),
 				'option'        => array(
 					'label_de' => 'Option',

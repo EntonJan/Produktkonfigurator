@@ -17,7 +17,7 @@
  * (Systemlösung auf Anfrage) und „slightly_below“ entfällt.
  *
  * Gerät = { sku, name_de, name_en, device_type, is_valid, attributes, meta }
- * wie von EPS_Device / shop-devices.php geliefert.
+ * wie von EPS_Device / data-devices.php geliefert.
  */
 ( function ( root, factory ) {
 	var api = factory();

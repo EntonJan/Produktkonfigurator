@@ -7,12 +7,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Liefert die 3 bewusst UNGÜLTIGEN Testgeräte für die Validierung.
  *
  * Die früheren 15 erfundenen gültigen Geräte wurden durch echte Geräte aus dem
- * EPS-Onlineshop ersetzt (siehe shop-devices.php / data/shop-devices.json).
+ * Exportdateien ersetzt (siehe data-devices.php / data/geraete.json).
  * Übrig bleiben nur diese 3 klar als Testdaten erkennbaren, absichtlich
  * fehlerhaften Geräte (Kennzeichnung "INVALID"). Sie erscheinen nie in
  * Ergebnissen, nur in der Validierungsübersicht der Testseite.
  *
- * Felder wie bei den Shopgeräten (device_type + attributes nach der
+ * Felder wie bei den echten Geräten (device_type + attributes nach der
  * Filter-Registry), aber ohne meta - es gilt daher die strenge
  * ±10-%-Regel für P = U * I in EPS_Device::is_valid().
  *

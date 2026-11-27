@@ -10,7 +10,7 @@ require __DIR__ . '/../eps-produktkonfigurator/includes/filters-config.php';
 require __DIR__ . '/../eps-produktkonfigurator/includes/class-eps-device.php';
 require __DIR__ . '/../eps-produktkonfigurator/includes/class-eps-filter.php';
 require __DIR__ . '/../eps-produktkonfigurator/includes/mock-devices.php';
-require __DIR__ . '/../eps-produktkonfigurator/includes/shop-devices.php';
+require __DIR__ . '/../eps-produktkonfigurator/includes/data-devices.php';
 require __DIR__ . '/../eps-produktkonfigurator/includes/options-catalog.php';
 require __DIR__ . '/../eps-produktkonfigurator/includes/class-eps-frontend.php';
 
@@ -73,8 +73,16 @@ $ok( 3 === count( $mock ) && ! array_filter( $mock, function ( $d ) {
 } ), 'NT-9901, IND-9902, LG-9903 bleiben ungültig' );
 $ok( array() === EPS_Filter::by_registry( $mock, $cfg, '', array() ), 'Ungültige Geräte nie im Ergebnis' );
 
-// Shopdaten und Optionskatalog
-$ok( count( eps_get_shop_devices() ) >= 700 && '' !== eps_get_shop_devices_stand(), 'Shopdaten geladen, Stand vorhanden' );
+// Gerätedaten (SelectLine-Export) und Optionskatalog
+$quelle = eps_get_source_devices();
+$ok( count( $quelle ) >= 1000 && '' !== eps_get_devices_stand(), 'Gerätedaten geladen, Stand vorhanden' );
+$typen = array_count_values( array_map( function ( $d ) {
+	return $d->device_type;
+}, $quelle ) );
+$ok( 6 === count( $typen ) && ! empty( $typen['dc_dc'] ) && ! empty( $typen['charger'] ), 'Alle 6 Gerätetypen haben Geräte (auch DC/DC und Ladegeräte)' );
+$ok( count( array_filter( $quelle, function ( $d ) {
+	return $d->is_valid();
+} ) ) > 0.95 * count( $quelle ), 'Über 95 % der Geräte sind gültig (Rest = Datenfehler in SelectLine)' );
 $katalog = eps_get_options_catalog();
 $ok( range( 1, 69 ) === array_keys( $katalog ), 'Optionskatalog 1 bis 69 lückenlos' );
 $ok( array( 'ac_ac' => array( 804069 ) ) === $katalog[69]['articles'], 'Option 69 SC-Schnittstelle = 804069' );

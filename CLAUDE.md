@@ -2,8 +2,9 @@
 
 ## Ziel
 WooCommerce-Plugin `eps-produktkonfigurator` für einen Produktkonfigurator.
-Gerätedaten aktuell aus dem EPS-Onlineshop (`data/shop-devices.json`, erzeugt
-mit `tools/shop-import.py`), später Anbindung an die Weclapp-API. Lokale
+Gerätedaten aus unseren Exportdateien (SelectLine, Weclapp-Umfang) in `data/geraete.json`, erzeugt mit
+`tools/geraete-import.py`; später dieselbe Struktur aus Weclapp. Der Onlineshop ist seit 27.11.2026 KEINE
+Datenquelle mehr (Entscheidung Enton). Lokale
 Entwicklung per Docker: `docker compose up -d`, Aufruf über
 `http://localhost:8080`.
 
@@ -28,10 +29,12 @@ Entwicklung per Docker: `docker compose up -d`, Aufruf über
   beide immer gemeinsam ändern.
 - Nur gültige Geräte (`EPS_Device::is_valid()`) erscheinen in Ergebnissen.
   `NT-9901`, `IND-9902`, `LG-9903` sind bewusst ungültige Testgeräte und
-  bleiben es (strenge Regel P ≈ U × I ±10 %). Shopgeräte (`meta.power_rule =
+  bleiben es (strenge Regel P ≈ U × I ±10 %). Echte Geräte (`meta.power_rule =
   max`) dürfen weniger Leistung haben (Autoranging/Derating), aber nicht mehr
-  als U × I × Kanäle +10 %; Verstöße sind Datenfehler im Shop.
-- Geräte kommen über `eps_get_devices()` (Shopgeräte + die 3 Testgeräte).
+  als U × I × Kanäle +10 %; Verstöße sind Datenfehler in SelectLine/Weclapp
+  (Testseite listet sie).
+- Geräte kommen über `eps_get_devices()` (`includes/data-devices.php`: Geräte aus
+  `data/geraete.json` + die 3 Testgeräte).
   Zusatzinfos, die keine Registry-Filter sind (AC-Festspannungen,
   Parallelschaltung, Originaltexte, Datenblatt-Link), liegen in
   `EPS_Device::$meta`.
@@ -104,9 +107,16 @@ und das Ergebnis berichten. Tests: `node --test tests/*.test.js`, `php tests/eps
 `php tests/filter.test.php`. Auf dem EPS-Rechner gibt es kein PHP – dann über das WordPress-Image:
 `docker compose run --rm --no-deps -v "${PWD}:/repo" -w /repo wordpress php tests/filter.test.php`.
 Zeilenenden sind per `.gitattributes` auf LF festgelegt. Offene Punkte: `TODO.md`. Testdaten bleiben klar als Testdaten
-erkennbar (z. B. Testoptionen, offensichtlich ungültige Geräte). Shopdaten
-aktualisieren: EPS-Produktsuche starten („Shop neu einlesen“), dann
-`python tools/shop-import.py <…/EPS-Produktsuche-Daten/shopdaten.json>`. Seit 02.11.2026 gilt bei Abweichungen der
-SelectLine-Artikelexport (aktueller als der Shop): Die Produktsuche gleicht beim Laden mit
-`EPS-Produktsuche-Daten/selectline-artikel.csv` ab (`selectline.py`); für den Konfigurator die abgeglichenen Daten
-importieren (nur Shopgeräte, keine SelectLine-Artikel ohne Shopseite).
+erkennbar (z. B. Testoptionen, offensichtlich ungültige Geräte). 
+
+## Gerätedaten (Quelle: Exportdateien, nicht der Shop)
+Aktualisieren: neuen SelectLine-Export nach `…\Stammdaten-Export` legen (Artikel.csv, Artikelfremdbezeichnung.csv),
+dann im Repo-Hauptordner `python tools/geraete-import.py "<…>\Stammdaten-Export"` → `data/geraete.json`.
+Umfang = was nach Weclapp umzieht: aktive Artikel mit neuer Nr. 2xxxxx–7xxxxx plus Altartikel 1xxxxx mit
+Nummernvorschlag (`Ergebnis\Nummernvorschlaege_429_Altartikel.xlsx`; SelectLine-Nr. bleibt Bestellnummer, neue Nr.
+in `meta.weclapp_nr`, `meta.number_status = vorschlag`). Nur Geräte mit U/I/P; Gerätetyp = Nummernkreis
+(2 AC/DC, 3 E-Last, 4 AC/AC, 5 DC/DC, 6 DC/AC, 7 Ladegeräte/USV). Werte aus den Datenblattfeldern `_EPS…`
+(Ausgang U/I/P, Netzanschluss, Temperatur, Anzeige, Kühlung, Bauform, Ausgangsfrequenz, Parallel-/Reihenschaltung,
+Funktionsgenerator, Netzrückspeisung, Bidirektional, Betriebsarten, Widerstand), EN-Namen aus
+Artikelfremdbezeichnung. Kein Datenblatt-/Shop-Link mehr (kommt mit Datenblatt-Converter/Weclapp).
+`tools/shop-import.py` bleibt nur für die gemeinsamen Testfälle mit der EPS-Produktsuche (`--json`).

@@ -17,11 +17,10 @@ Filter, Trefferliste, Schnellsuche, DE/EN). Der Anfragekorb fehlt noch – offen
 
 ## Daten
 
-Die Geräte kommen aus dem EPS-Onlineshop (`data/shop-devices.json`, 748 Geräte, Stand 02.11.2026).
-Aktualisieren: EPS-Produktsuche starten und „Shop neu einlesen“, danach
-`python tools/shop-import.py <…/EPS-Produktsuche-Daten/shopdaten.json>` im Repo-Hauptordner.
-Der Shop ist nur deutsch (name_en = name_de), Optionen, Anzeige, Kühlung, Temperatur und Eingangsspannung
-stehen nicht in der Shopliste – diese Filter greifen erst mit den Weclapp-Daten.
+Die Geräte kommen aus unseren Exportdateien (SelectLine-Export, genau der Weclapp-Umfang) – nicht mehr aus dem
+Onlineshop. Datei: `data/geraete.json` (1307 Geräte, alle 6 Gerätetypen, Stand Export 10.11.2026).
+Aktualisieren im Repo-Hauptordner: `python tools/geraete-import.py "<…>\Stammdaten-Export"`.
+Später liefert Weclapp dieselbe Struktur. Optionsnummern je Gerät und Datenblatt-Links fehlen noch.
 
 ## Schnellsuche
 
@@ -32,6 +31,6 @@ Tests: `node --test tests/*.test.js` (Repo-Hauptordner).
 ## Struktur
 
 - `eps-produktkonfigurator.php` – Haupt-Plugin-Datei
-- `includes/` – Registry, Geräteklasse, Filter, Shop-Gerätelader, Testseite
+- `includes/` – Registry, Geräteklasse, Filter, Gerätelader (`data-devices.php`), Frontend, Testseite
 - `assets/js/eps-quick-search.js` – Schnellsuche (Logik), `admin-quick-search.js` – Oberfläche der Testseite
-- `data/shop-devices.json` – Gerätedaten aus dem Onlineshop
+- `data/geraete.json` – Gerätedaten aus dem SelectLine-Export (`tools/geraete-import.py`)

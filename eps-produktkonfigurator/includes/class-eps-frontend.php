@@ -8,7 +8,7 @@
  * Filterlogik: assets/js/eps-filter.js (gleiche Regeln wie EPS_Filter).
  *
  * Daten kommen über den REST-Endpunkt /wp-json/eps/v1/konfigurator: nur gültige Geräte und nur die Felder,
- * die die Oberfläche braucht. Alles darin ist ohnehin öffentlich im Onlineshop sichtbar.
+ * die die Oberfläche braucht (keine Preise, keine Lieferanten).
  *
  * @package EPS_Produktkonfigurator
  */
@@ -148,7 +148,7 @@ class EPS_Frontend {
 		}
 
 		return array(
-			'stand'    => eps_get_shop_devices_stand(),
+			'stand'    => eps_get_devices_stand(),
 			'registry' => $registry,
 			'optionen' => $optionen,
 			'geraete'  => $geraete,

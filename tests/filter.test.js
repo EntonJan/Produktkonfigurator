@@ -9,7 +9,7 @@ const assert = require( 'node:assert/strict' );
 const path = require( 'node:path' );
 
 const F = require( path.join( __dirname, '../eps-produktkonfigurator/assets/js/eps-filter.js' ) );
-const data = require( path.join( __dirname, '../eps-produktkonfigurator/data/shop-devices.json' ) );
+const data = require( path.join( __dirname, '../eps-produktkonfigurator/data/geraete.json' ) );
 
 // Auszug der Registry (gleiche Felder wie filters-config.php)
 const registry = {
@@ -56,9 +56,10 @@ test( 'excludeKey und Spannen', () => {
 	assert.deepEqual( F.parseNumberList( '3, 6  7;3 x' ), [ 3, 6, 7 ] );
 } );
 
-test( 'Shopdaten: Parallelschaltung aus meta.parallel übernommen', () => {
-	const mit = data.devices.filter( ( d ) => d.meta.parallel );
-	assert.ok( mit.length > 400 );
-	assert.ok( mit.every( ( d ) => d.attributes.parallel_operation === 'master_slave' ) );
-	assert.ok( data.devices.filter( ( d ) => ! d.meta.parallel ).every( ( d ) => ! ( 'parallel_operation' in d.attributes ) ) );
+test( 'Gerätedaten: meta.parallel passt zur Parallelschaltung, Dropdown mit Werteliste', () => {
+	assert.ok( data.devices.every( ( d ) => d.meta.parallel === [ 'master_slave', 'standard' ].includes( d.attributes.parallel_operation ) ) );
+	const freq = { type: 'dropdown', applies_to: [ 'ac_ac' ] };
+	assert.equal( F.matches( freq, [ 'hz_50', 'hz_60' ], { value: 'hz_60' } ), true );
+	assert.equal( F.matches( freq, [ 'hz_50', 'hz_60' ], { value: 'hz_400' } ), false );
+	assert.ok( data.devices.some( ( d ) => d.device_type === 'dc_dc' ) && data.devices.some( ( d ) => d.device_type === 'charger' ) );
 } );

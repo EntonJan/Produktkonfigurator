@@ -50,7 +50,7 @@ class EPS_Device {
 
 	/**
 	 * @var array Zusatzinfos, die keine Registry-Filter sind (z. B. aus dem
-	 *            Onlineshop): power_rule, channels, ac, u_fixed, u_ranges,
+	 *            SelectLine-Export/Weclapp): power_rule, channels, ac, u_fixed, u_ranges,
 	 *            parallel, parallel_max, series, texts, pdf_url, shop_url.
 	 *            Wird von der Schnellsuche (assets/js/eps-quick-search.js) und
 	 *            der Validierung genutzt.
@@ -124,7 +124,7 @@ class EPS_Device {
 	public function has_valid_power_current_relation() {
 		$expected_power = $this->current_max * $this->voltage_max;
 
-		// Echte Geräte (Onlineshop): Autoranging-/Derating-Geräte liefern
+		// Echte Geräte (power_rule max): Autoranging-/Derating-Geräte liefern
 		// absichtlich WENIGER als U_max * I_max (z. B. 60 V / 1000 A / 30 kW).
 		// Geprüft wird deshalb nur die Obergrenze: P darf U * I * Kanäle
 		// (mehrkanalige Geräte, 3 Phasen) um höchstens 10 % übersteigen.
@@ -176,7 +176,7 @@ class EPS_Device {
 			$expected_power = $this->current_max * $this->voltage_max;
 			if ( isset( $this->meta['power_rule'] ) && 'max' === $this->meta['power_rule'] ) {
 				$errors[] = sprintf(
-					'power_max (%s W) ist größer als voltage_max * current_max * Kanäle (%s W) – Shopdaten prüfen.',
+					'power_max (%s W) ist größer als voltage_max * current_max * Kanäle (%s W) – Artikeldaten (SelectLine/Weclapp) prüfen.',
 					$this->power_max,
 					round( $expected_power * max( 1, (int) ( $this->meta['channels'] ?? 1 ) ), 2 )
 				);

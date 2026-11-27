@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Shopdaten der EPS-Produktsuche → Gerätedaten des Produktkonfigurators.
+"""NUR NOCH FÜR DIE GEMEINSAMEN TESTFÄLLE (tests/gemeinsame-suchfaelle.test.js, Aufruf mit --json).
+
+Der Onlineshop ist seit 27.11.2026 keine Datenquelle des Konfigurators mehr – Gerätedaten kommen aus
+tools/geraete-import.py (SelectLine-Export, später Weclapp). Ursprünglich:
+Shopdaten der EPS-Produktsuche → Gerätedaten des Produktkonfigurators.
 
 Eingabe:  shopdaten.json der EPS-Produktsuche (liest www.eps-germany.de/shop aus, liegt neben der EXE in
           „EPS-Produktsuche-Daten“).

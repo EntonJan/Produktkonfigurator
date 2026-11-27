@@ -160,7 +160,7 @@
 		}
 
 		if ( 'dropdown' === def.type ) {
-			return value === state.value;
+			return Array.isArray( value ) ? -1 !== value.indexOf( state.value ) : value === state.value;
 		}
 
 		if ( 'boolean' === def.type ) {
@@ -368,7 +368,7 @@
 			}
 
 			var count = matchingDevices.filter( function ( device ) {
-				return device.attributes && device.attributes[ fieldKey ] === option.value;
+				return device.attributes && deviceMatchesFieldState( fieldKey, device, { value: option.value } );
 			} ).length;
 
 			if ( option.value === currentValue ) {

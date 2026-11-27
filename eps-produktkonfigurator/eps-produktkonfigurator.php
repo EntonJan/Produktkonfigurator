@@ -90,7 +90,7 @@ function eps_produktkonfigurator_init() {
 	require_once EPS_PRODUKTKONFIGURATOR_PLUGIN_DIR . 'includes/class-eps-device.php';
 	require_once EPS_PRODUKTKONFIGURATOR_PLUGIN_DIR . 'includes/class-eps-filter.php';
 	require_once EPS_PRODUKTKONFIGURATOR_PLUGIN_DIR . 'includes/mock-devices.php';
-	require_once EPS_PRODUKTKONFIGURATOR_PLUGIN_DIR . 'includes/shop-devices.php';
+	require_once EPS_PRODUKTKONFIGURATOR_PLUGIN_DIR . 'includes/data-devices.php';
 	require_once EPS_PRODUKTKONFIGURATOR_PLUGIN_DIR . 'includes/class-eps-anfrage.php';
 	require_once EPS_PRODUKTKONFIGURATOR_PLUGIN_DIR . 'includes/class-eps-frontend.php';
 

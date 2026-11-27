@@ -52,7 +52,7 @@
 				}
 				return value >= state.from && value <= state.to;
 			case 'dropdown':
-				return value === state.value;
+				return Array.isArray( value ) ? -1 !== value.indexOf( state.value ) : value === state.value;
 			case 'boolean':
 				return true === value;
 			case 'text':

@@ -1,5 +1,5 @@
 /**
- * Tests der Schnellsuche gegen die echten Shopdaten (data/shop-devices.json).
+ * Tests der Schnellsuche gegen die echten Gerätedaten (data/geraete.json, SelectLine-Export).
  * Aufruf: node --test tests/
  */
 'use strict';
@@ -9,7 +9,7 @@ const assert = require( 'node:assert/strict' );
 const path = require( 'node:path' );
 
 const QS = require( path.join( __dirname, '../eps-produktkonfigurator/assets/js/eps-quick-search.js' ) );
-const data = require( path.join( __dirname, '../eps-produktkonfigurator/data/shop-devices.json' ) );
+const data = require( path.join( __dirname, '../eps-produktkonfigurator/data/geraete.json' ) );
 
 // Gleiche Gültigkeitsregel wie EPS_Device::is_valid() für Shopgeräte (power_rule "max").
 function isValid( d ) {
@@ -25,10 +25,11 @@ function isValid( d ) {
 const devices = data.devices.map( ( d ) => Object.assign( { is_valid: isValid( d ) }, d ) );
 const skus = ( r ) => r.map( ( x ) => x.device.sku );
 
-test( 'Shopdaten vollständig geladen', () => {
-	assert.ok( data.count >= 700, 'mindestens 700 Geräte erwartet' );
+test( 'Gerätedaten vollständig geladen', () => {
+	assert.ok( data.count >= 1000, 'mindestens 1000 Geräte erwartet (Weclapp-Umfang)' );
 	assert.equal( devices.length, data.count );
-	assert.equal( devices.filter( ( d ) => ! d.is_valid ).length, 8 ); // bekannte Datenfehler (Shop/SelectLine, u. a. 200962: 240000 W statt 24000 W)
+	// bekannte Datenfehler in SelectLine (P > U × I × Kanäle), z. B. 400351 BV45TS-FB: 450000 statt 45000 VA im Zahlenfeld
+	assert.ok( devices.filter( ( d ) => ! d.is_valid ).length <= 20 );
 } );
 
 test( 'Anfrage lesen', () => {
@@ -60,7 +61,8 @@ test( 'Beispiel Stromquelle 0-30V 1kA 30kW', () => {
 	const par = r.find( ( x ) => x.device.sku === '200252' ); // E/PSI 10060-510 3U
 	assert.equal( par.category, 'parallel' );
 	assert.equal( par.units, 2 );
-	assert.ok( ! r.some( ( x ) => x.device.sku === '200962' ), 'Datenfehler (240000 W) wird nicht vorgeschlagen' );
+	// 200962 HC 40040-600-M: im Shop stand 240000 W, in SelectLine korrekt 24000 W → jetzt normaler Vorschlag
+	assert.equal( r.find( ( x ) => x.device.sku === '200962' ).category, 'parallel' );
 } );
 
 test( 'Last zeigt E-Lasten und bidirektionale Geräte', () => {

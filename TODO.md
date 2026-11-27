@@ -4,7 +4,10 @@ Stand: 27.11.2026 · Grundlage: kompletter Repo-Stand (Commit `31fda45` + nicht 
 Geprüft: `node --test tests/*.test.js` → 29/29 grün. `php tests/eps-anfrage.test.php` lief nicht, weil auf
 dem Rechner kein PHP installiert ist (nur im Docker-Container).
 
-Erledigt am 27.11.2026: alle mit [x] markierten Punkte (P1-Bugs, Kunden-Frontend [eps_konfigurator] mit
+Erledigt am 27.11.2026: alle mit [x] markierten Punkte. **Datenquelle umgestellt: Onlineshop entfällt, Geräte
+kommen aus dem SelectLine-Export (Weclapp-Umfang, `tools/geraete-import.py`, 1307 Geräte, alle 6 Typen).**
+Dadurch erledigt/geändert: Filter ohne Daten, DC/DC/Ladegeräte, Inline-Daten; neu offen siehe unten.
+Weiter: (P1-Bugs, Kunden-Frontend [eps_konfigurator] mit
 Gerätetyp-Einstieg, Schnellsuche und DE/EN; Anfragekorb folgt). Der Multi-Select-Filter
 Betriebsarten ist eingebaut, hat aber noch keine Gerätedaten. Schnittstellen laufen laut Entscheidung vom 18.11.2026
 über die Optionsnummern (Options-Suche), nicht als eigener Filter.
@@ -30,7 +33,7 @@ Priorität: **P1** = falsches Ergebnis oder Datenverlust · **P2** = stört / ba
 - [x] **P1 – Typ `multiselect` wird nicht ausgewertet.** In `EPS_Filter::device_matches_registry_filters()`
   fällt er in den `default`-Zweig und schließt nichts aus. Sobald Schnittstellen oder Betriebsarten
   eingetragen werden, wirkt der Filter, filtert aber nicht.
-- [ ] **P2 – Viele Filter sind wirkungslos, weil die Shopgeräte keine Werte dafür haben.**
+- [x] **P2 – Viele Filter sind wirkungslos, weil die Shopgeräte keine Werte dafür haben.**
   - Keines der 748 Geräte hat: `input_voltage`, `operating_temp`, `resistance_range`, `display`,
     `cooling`, `output_frequency`, `parallel_operation`, `function_generator`, `option_numbers`.
   - Folge: Wer einen dieser Filter einschaltet, bekommt 0 Treffer. Die Regler stehen auf 0–0.
@@ -38,7 +41,7 @@ Priorität: **P1** = falsches Ergebnis oder Datenverlust · **P2** = stört / ba
 - [x] **P2 – Parallelschaltung kommt aus den falschen Feldern.** Die Shopdaten haben sie in `meta.parallel`
   und `meta.parallel_max`. Der Filter `parallel_operation` liest aber `attributes`. `shop-import.py` sollte
   das Attribut befüllen (`master_slave` / `not_available`).
-- [ ] **P2 – Gerätetypen ohne Geräte.** *(Stand 27.11.: Der Shop selbst hat keine DC/DC- und keine Ladegeräte-Kategorie;
+- [x] **P2 – Gerätetypen ohne Geräte.** *(Stand 27.11.: Der Shop selbst hat keine DC/DC- und keine Ladegeräte-Kategorie;
   im Frontend sind die Kacheln deshalb „auf Anfrage“ und nicht anklickbar. Offene Frage an den Chef: Gehören die
   EPS/MCDCR „DC Konverter“ (24 Geräte, im Shop unter AC/DC) zu DC/DC, die Batterietester EPS/BT zu Ladegeräte?)*
   - Die Shopdaten enthalten **keine DC/DC- und keine Ladegeräte** (Verteilung: 430 AC/DC, 130 AC/AC,
@@ -98,7 +101,7 @@ Priorität: **P1** = falsches Ergebnis oder Datenverlust · **P2** = stört / ba
   Früher waren das Testoptionen, heute sind es echte Optionen (19"-Einbaurahmen, Schrank …).
   Entweder leeren oder klar erkennbare Testnummern verwenden (Regel „Testdaten bleiben erkennbar“).
 - [x] **P3 – PHP-Notice möglich.** `get_validation_errors()` liest `$this->meta['channels']` ohne `isset`.
-- [ ] **P3 – Ein Shopgerät hat keine Spannung** (`output_voltage` fehlt). Den Datenfehler im Shop klären.
+- [x] **P3 – Ein Shopgerät hat keine Spannung** (`output_voltage` fehlt). Den Datenfehler im Shop klären.
 
 ### Technik und Repo
 
@@ -208,6 +211,18 @@ Priorität: **P1** = falsches Ergebnis oder Datenverlust · **P2** = stört / ba
 
 ---
 
+### Neu durch die Umstellung auf den SelectLine-Export (27.11.2026)
+- [ ] **P1 – Datenblatt-Links fehlen.** Der Shop lieferte `pdf_url`; der Export hat keine. Kommt mit
+  Datenblatt-Converter → Weclapp (Pipeline-Schritt 7) oder einer Liste Bestellnummer → PDF.
+- [ ] **P2 – 17 Geräte mit Datenfehlern in SelectLine** (P > U × I × Kanäle, z. B. 400351 BV45TS-FB 450000 statt
+  45000 VA im Zahlenfeld, MCTSR/TSDCR-Systeme). Liste: Testseite „Konfigurator Test“ → Validierung.
+- [ ] **P2 – Optionsnummern je Gerät.** Der Export führt Optionen nur als Text (`_EPSOPTION1–6`); Zuordnung zu den
+  69 Katalognummern fehlt (kommt mit Weclapp `eps_optionen` oder per Abgleich der Texte).
+- [ ] **P2 – Nummernvorschläge freigeben.** 270 Altartikel laufen mit SelectLine-Nr.; nach Freigabe des Chefs
+  `meta.weclapp_nr` als Bestellnummer verwenden.
+- [ ] **P2 – Weclapp-Import** (`tools/geraete-import.py --weclapp` o. ä.) mit denselben Feldern (eps_-Attribute).
+- [ ] **P3 – Eingangsspannung ohne Toleranzen** (±10 % aus „230 V ±10 %“ wird nicht eingerechnet).
+
 ## 3. Vorschläge zum Aufräumen
 
 - [x] **`.gitattributes` anlegen und Zeilenenden normalisieren.** Das kommt als Erstes, als eigener Commit
@@ -248,7 +263,7 @@ Priorität: **P1** = falsches Ergebnis oder Datenverlust · **P2** = stört / ba
   dokumentieren. Zusätzlich Tests für `EPS_Device::is_valid()` und `EPS_Filter::by_registry()`
   (cover/within/applies_to/fehlendes Attribut).
 - [ ] **CI (GitHub Actions):** `node --test` plus PHP-Tests bei jedem Push.
-- [ ] **`.gitignore` ergänzen:** `__pycache__/`, `*.pyc`. Prüfen, ob die Shopdaten (733 KB) im Repo bleiben
+- [x] **`.gitignore` ergänzen:** `__pycache__/`, `*.pyc`. Prüfen, ob die Shopdaten (733 KB) im Repo bleiben
   sollen; mit einem Gerät pro Zeile ist das für Diffs vertretbar.
 - [ ] **`Werte-Kategorisierung-Produktkonfigurator.pdf`** nach `docs/` verschieben. Die 18 gewählten Filter
   dort festhalten, damit „18 Filter“ im Repo nachprüfbar ist.

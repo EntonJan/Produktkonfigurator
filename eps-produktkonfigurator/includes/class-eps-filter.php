@@ -166,8 +166,9 @@ class EPS_Filter {
 					break;
 
 				case 'dropdown':
-					// Einfachauswahl: exakter Match auf den Attributwert.
-					if ( $device_value !== $filter_value['value'] ) {
+					// Einfachauswahl: exakter Match; hat das Gerät mehrere Werte
+					// (Liste, z. B. Ausgangsfrequenzen), muss der gewählte dabei sein.
+					if ( is_array( $device_value ) ? ! in_array( $filter_value['value'], $device_value, true ) : $device_value !== $filter_value['value'] ) {
 						return false;
 					}
 					break;

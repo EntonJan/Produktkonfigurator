@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * nur dort, wo die Option bei Geräten dieser Kategorie vorkommt.
  *
  * Jedes Gerät führt in $attributes['option_numbers'] nur die für dieses Produkt tatsächlich verfügbaren Nummern als
- * Teilmenge dieses Katalogs (kommt mit den Weclapp-Daten; Shopgeräte haben noch keine). Die Options-Suche (Textfeld, siehe
+ * Teilmenge dieses Katalogs (kommt mit den Weclapp-Daten; der SelectLine-Export führt Optionen nur als Text). Die Options-Suche (Textfeld, siehe
  * EPS_Admin_Test_Page::render_options_search_field()) vergleicht eingegebene Nummern exakt gegen diesen Katalog
  * bzw. gegen die Nummern eines Geräts.
  *

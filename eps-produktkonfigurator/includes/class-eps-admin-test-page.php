@@ -576,16 +576,16 @@ class EPS_Admin_Test_Page {
 	 * ausdrücklichen Klick ersetzt.
 	 */
 	private function render_quick_search_section() {
-		$stand = function_exists( 'eps_get_shop_devices_stand' ) ? eps_get_shop_devices_stand() : '';
-		$count = function_exists( 'eps_get_shop_devices' ) ? count( eps_get_shop_devices() ) : 0;
+		$stand = function_exists( 'eps_get_devices_stand' ) ? eps_get_devices_stand() : '';
+		$count = function_exists( 'eps_get_source_devices' ) ? count( eps_get_source_devices() ) : 0;
 		?>
 		<div class="eps-quick-search" id="eps-quick-search-box">
 			<h2><?php esc_html_e( 'Schnellsuche: Kundenanfrage eingeben', 'eps-produktkonfigurator' ); ?></h2>
 			<p class="description">
 				<?php
 				printf(
-					/* translators: 1: Anzahl Geräte, 2: Datum der Shopdaten */
-					esc_html__( '%1$d Geräte aus dem EPS-Onlineshop (Stand %2$s). Spannung, Strom und Leistung mit Einheit eingeben, z. B. „Stromquelle 0-30V 1kA 30kW“, „E-Last 500V 100A“, „230VAC 3kVA“.', 'eps-produktkonfigurator' ),
+					/* translators: 1: Anzahl Geräte, 2: Datum der Gerätedaten */
+					esc_html__( '%1$d Geräte aus dem SelectLine-Export (Weclapp-Umfang, Stand %2$s). Spannung, Strom und Leistung mit Einheit eingeben, z. B. „Stromquelle 0-30V 1kA 30kW“, „E-Last 500V 100A“, „230VAC 3kVA“.', 'eps-produktkonfigurator' ),
 					(int) $count,
 					esc_html( $stand ? date_i18n( 'd.m.Y H:i', strtotime( $stand ) ) : '–' )
 				);
@@ -871,7 +871,7 @@ class EPS_Admin_Test_Page {
 		}
 		?>
 		<div class="wrap">
-			<h1><?php esc_html_e( 'Konfigurator Test – Geräte aus dem Onlineshop', 'eps-produktkonfigurator' ); ?></h1>
+			<h1><?php esc_html_e( 'Konfigurator Test – Geräte aus dem SelectLine-Export', 'eps-produktkonfigurator' ); ?></h1>
 			<p>
 				<em>
 					<?php
