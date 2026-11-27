@@ -650,6 +650,10 @@
 
 		updateFieldVisibility();
 
+		// Direkt beim Laden einmal rechnen, damit „Keine Geräte für diese
+		// Kombination“ auch bei Werten aus der URL sofort sichtbar ist.
+		recomputeAllExtents();
+
 		if ( deviceTypeSelect ) {
 			deviceTypeSelect.addEventListener( 'change', function () {
 				updateFieldVisibility();
