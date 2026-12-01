@@ -153,8 +153,10 @@ Priorität: **P1** = falsches Ergebnis oder Datenverlust · **P2** = stört / ba
 - [ ] **P2 – Weclapp als Datenquelle.** Ein Importer (`tools/weclapp-import.py` oder PHP mit Transient-Cache)
   mit demselben Ausgabeformat wie `shop-import.py`. API-Token nur in `wp-config.php` oder einer Option,
   **nie im Repo**.
-- [ ] **P2 – Options-Suche mit echten Daten.** Optionsnummern pro Gerät aus Weclapp oder der
-  Zuordnungsliste. Heute hat kein gültiges Gerät `option_numbers`, die Suche findet also immer 0.
+- [x] **P2 – Options-Suche mit echten Daten.** Seit 30.11.2026 haben 1125 von 1307 Geräten `option_numbers`
+  (Zuordnung der Optionstexte, `tools/optionen-zuordnung.csv`).
+- [ ] Offen daraus: 15 unsichere Zuordnungen, 94 Texte ohne Katalog-Option (Garantie, Kalibrierung, TSDCR …),
+  26 fehlende 80x-Artikel je Gerätetyp – Chef, siehe `Optionen-je-Geraet_Zuordnung.xlsx`.
   Zusätzlich die Eingabe nach Name erlauben (z. B. „Wasserkühlung“ → 1).
 
 ### Anfragekorb
@@ -223,8 +225,8 @@ Priorität: **P1** = falsches Ergebnis oder Datenverlust · **P2** = stört / ba
   Datenblatt-Converter → Weclapp (Pipeline-Schritt 7) oder einer Liste Bestellnummer → PDF.
 - [ ] **P2 – 17 Geräte mit Datenfehlern in SelectLine** (P > U × I × Kanäle, z. B. 400351 BV45TS-FB 450000 statt
   45000 VA im Zahlenfeld, MCTSR/TSDCR-Systeme). Liste: Testseite „Konfigurator Test“ → Validierung.
-- [ ] **P2 – Optionsnummern je Gerät.** Der Export führt Optionen nur als Text (`_EPSOPTION1–6`); Zuordnung zu den
-  69 Katalognummern fehlt (kommt mit Weclapp `eps_optionen` oder per Abgleich der Texte).
+- [x] **P2 – Optionsnummern je Gerät.** Per Abgleich der Texte (`tools/optionen-zuordnung.py`, 30.11.2026);
+  später direkt aus Weclapp (`eps_optionen` bzw. Optionsartikel am Gerät).
 - [ ] **P2 – Nummernvorschläge freigeben.** 270 Altartikel laufen mit SelectLine-Nr.; nach Freigabe des Chefs
   `meta.weclapp_nr` als Bestellnummer verwenden.
 - [ ] **P2 – Weclapp-Import** (`tools/geraete-import.py --weclapp` o. ä.) mit denselben Feldern (eps_-Attribute).

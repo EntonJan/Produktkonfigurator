@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * nur dort, wo die Option bei Geräten dieser Kategorie vorkommt.
  *
  * Jedes Gerät führt in $attributes['option_numbers'] nur die für dieses Produkt tatsächlich verfügbaren Nummern als
- * Teilmenge dieses Katalogs (kommt mit den Weclapp-Daten; der SelectLine-Export führt Optionen nur als Text). Die Options-Suche (Textfeld, siehe
+ * Teilmenge dieses Katalogs (bis Weclapp aus den SelectLine-Optionstexten über tools/optionen-zuordnung.csv, später aus Weclapp). Die Options-Suche (Textfeld, siehe
  * EPS_Admin_Test_Page::render_options_search_field()) vergleicht eingegebene Nummern exakt gegen diesen Katalog
  * bzw. gegen die Nummern eines Geräts.
  *
@@ -36,7 +36,7 @@ function eps_get_options_catalog() {
 		3 => array(
 			'label_de'  => 'Tropenschutz',
 			'label_en'  => 'Tropical protection',
-			'articles'  => array( 'ac_dc' => array( 802003 ), 'ac_ac' => array( 804003 ) ),
+			'articles'  => array( 'ac_ac' => array( 804003 ) ),
 		),
 		4 => array(
 			'label_de'  => '19"-Halter / Einbauwinkel',
@@ -81,7 +81,7 @@ function eps_get_options_catalog() {
 		12 => array(
 			'label_de'  => 'Industrial-Ethernet-Schnittstelle (Profinet, EtherCAT, DeviceNet)',
 			'label_en'  => 'Industrial Ethernet interface (Profinet, EtherCAT, DeviceNet)',
-			'articles'  => array( 'ac_dc' => array( 802012 ), 'ac_ac' => array( 804012 ) ),
+			'articles'  => array( 'ac_dc' => array( 802012 ) ),
 		),
 		13 => array(
 			'label_de'  => 'Schnittstellenwandler',

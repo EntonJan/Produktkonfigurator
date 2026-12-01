@@ -1,0 +1,207 @@
+﻿Text;Opt.-Nr.;Vorschlag (unsicher);Hinweis;Geräte
+0;;;leer (0) – keine Option;395
+EPS/BNC Kabel Share-Bus Verbindungskabel;22;;;313
+EPS/SL 4x 2x AWG Master-Slave Patch Kabel;22;;;313
+Garantieverlängerung 3 / 5 Jahre EPS/G;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;283
+Kalibrierung mit Protokoll EPS/I10000 CAL;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;193
+E115035 Netz- und Systemüberwachungseinheit;;52;Netz- und Systemüberwachungseinheit = Netz- und Anlagenschutz?;164
+Betriebsart Simulator EPS/TSDCR-SIM;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;158
+Umschaltung Simulator/Tester  EPS/TSDCR-SW;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;158
+DC Schütze für Trennung unter Last EPS/TSDCR-CONT;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;156
+Erdschlussüberwachung DC-Ausgang EPS/TSDCR-ISO;37;;;155
+Schutzdiode 1000V/1000A EPS/TSDCR-DIODE;60;;;151
+Erweiterter Temperaturbereich EPS/F..CT;38;;;134
+Mehrkanalsystem EPS/TSDCR-MC;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;106
+50 Hz Pulsfunktion EPS/HC PS;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;102
+Garantieverlängerung 3 / 5 Jahre EPS/G3/5;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;101
+"19"" Rack (Schranksystem) E106417";6;;;80
+Modbus Schnittstelle 1/2Port 2 EPS/IF-AB MB1P/2P;8;;;76
+Umpolerfunktion EPS/HC RP;65;;;72
+Batteriesimulation Lizenz EPS/BS-LI / LEAD;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;70
+Externe Abschaltung EPS/F..RS;41;;;69
+Andere Eingangsspannung;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;64
+Rüttelfestigkeit EPS/F..RG;57;;;64
+"19""-Ausführung";;2 4;"19""-Ausführung: Einbaurahmen (2) oder Halter (4)?";63
+Eingangskontrolle EPS/F..EI;33;;;59
+Erdfrei EPS/F..FO;46;;;59
+Kalibrierung mit Protokoll EPS/I9000 CAL;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;58
+Netz-/Laststabilität ±2% (0-100%) EPS/FC..LR;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;47
+Garantieverlängerung 3/5 Jahre EPS/HPE-G3/G5;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;45
+Ohne manuelle Bedienung EPS/HPE-ATE;54;;;45
+Polwender EPS/HPE-PR;;65;Polwender = Umpolerfunktion?;45
+Sicherheitsabdeckung EPS/HPE-SC;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;45
+TFT Display EPS/HPE-CE;28;;;45
+Ausgangsfehler Alarm Option EPS/F..OF;32;;;42
+Notabschaltung DC-Ausgang EPS/HPE-NA;;41 40;Not-Aus = externe Abschaltung (41) oder Ein/Aus (40)?;41
+Ausgangsspannung bis 700VAC (Ph-N) EPS/B-HV;32;;;39
+Wasserkühlung EPS/WC;1;;;38
+"19"" Rackeinbau EPS/F..19 Zoll";;2 4;"19""-Ausführung: Einbaurahmen (2) oder Halter (4)?";35
+Netzüberwachungsmodul EPS/ELR ENS (BISI);53;;;35
+Transfer Switch EPS/TFS 5K-E;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;35
+"19"" Rack inkl. Einbau";6;;;31
+Externe LCD Bedieneinheit EPS/HC 280;14;;;31
+Überlast (200%, 2s, 150% 5s, 125% 15s) EPS/V-OL;68;;;31
+"19"" Einbaurahmen EPS/MFR";2;;;30
+Ausgangsfehler Alarm EPS/F..OF;32;;;28
+Extra Ausgangsspannung EPS/V-400V/600V;32;;;27
+3 ph unabhängige Winkeleinstellung EPS/V-IAA;;25;3-Phasen-/Mehrausgangs-Option = 3 Phasenbetrieb?;26
+Extra Ausgangsfrequenz 300-840Hz EPS/V-840H;32;;;26
+Kalibrierung mit Protokoll EPS/I 10000 CAL;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;26
+Ausgangsfrequenz 400 Hz EPS/BB-FR4;32;;;21
+Kalibrierung EPS/EL 9000B CAL;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;20
+Kalibrierung mit Protokoll EPS/BT 20000 CAL;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;19
+Wasserkühlung EPS/BT 20000-WC-30kW;1;;;19
+Leistungsschalter EPS/HC CB;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;18
+Chassis Montage;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;17
+Kalibrierung mit Protokoll;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;17
+Mehrfache Ausgangskonfiguration EPS/V-MOC;;25;3-Phasen-/Mehrausgangs-Option = 3 Phasenbetrieb?;17
+Aktive Stromaufteilung EPS/HC AFE;19;;;16
+Gateway EPS/HC-RB GW xx;16;;;16
+ATE Ausführung EPS/BB-xx-P;30;;;15
+Extra Augsgangsfrequenz 45-500Hz EPS/V-500H;32;;;15
+Kalibrierung mit Protokoll EPS/ELR CAL;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;15
+Externer Oszillatoreingang EPS/ACS-T;43;;;14
+Frequenzbereich 0-1/2/15kHz EPS/ACS-F1/2/FX;32;;;14
+Spannungsbereich 0-500VAC/700VDC EPS/ACS-HV;32;;;14
+Trenntrafo am Ausgang EPS/BB-xx-ISO;46;;;14
+Garantieverlängerung 3 Jahre EPS/G3A;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;13
+Kalibrierung EPS/EL 9000/D-T CAL;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;13
+Kupferwinkel;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;13
+Trenntrafo am Ausgang EPS/BP-xx-ISO;46;;;13
+Erweiterter Temperaturbereich EPS/FC EXTEMP;38;;;12
+Kalibrierung mit Protokoll E/PSB 20000 CAL;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;12
+Tower Gehäuse EPS/BP T;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;12
+Wasserkühlung E/PSB 20000-WC-15kW;1;;;12
+Ausgangsfrequenz 50 oder 60Hz EPS/FC x50/60x;32;;;11
+Montageplatte EPS/HC MP;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;11
+Ohne manuelle Bedienung EPS/MP-ATE;54;;;11
+Weitere Optionen Avionik auf Anfrage;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;11
+"19"" Einbaurahmen EPS/DT-R";2;;;10
+EPS/WC-30 kW Wasserkühlung;1;;;10
+EPS/WC-Cu 30 kW Wasserkühlung;1;;;10
+Garantieverlängerung 3/5 Jahre EPS/G3A/G5A;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;10
+Kalibrierung EPS/EL 9000B/DT CAL;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;10
+Wasserkühlung EPS/WC 30 kW;1;;;10
+Wasserkühlung EPS/WC-Cu 30 kW;1;;;10
+Ausgangsfrequenz 400 Hz EPS/B-FR4;32;;;9
+Ausgangsfrequenz 800Hz EPS/FC x800x;32;;;9
+Extra Ausgangsfrequenz 45-500Hz EPS/V-500H;32;;;9
+Kalibrierung mit Protokoll EPS 3000-C CAL;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;9
+Konfiguration mit mehreren Ausgängen EPS/V-MOC;;25;3-Phasen-/Mehrausgangs-Option = 3 Phasenbetrieb?;9
+Schutzdiode EPS/TSDCR-DIODE;60;;;9
+Wandmontage über Zusatzschienen;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;9
+Anlasskurve 12V programmiert EPSM-KFZ12;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;8
+Ausgangskennlinie nach Vorgabe EPS/MP-OPT;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;8
+Ausgangskennlinie nach Vorgabe EPSM-OPT;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;8
+Ohne manuelle Bedienung EPSM-ATE;54;;;8
+SD Speicherkartenslot EPSM-SD;61;;;8
+Sicherheitsabdeckung Ein-/Ausgang EPS/MP-SC;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;8
+Wasserkühlung EPS/WC-30 kW;1;;;8
+Anlasskurve 12V programmiert EPS/MP-KFZ12;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;7
+Arbiträrer Waveplayer EPS/ACS-WAVE 1;29;;;7
+EPS/WC-60 kW Wasserkühlung;1;;;7
+Haltewinkel zum Fixieren EPS/HC B;4;;;7
+Modbus Schnittstelle 2 EPS/IF-AB MB2P;8;;;7
+SD Speicherkartenslot EPS/MP-SD;61;;;7
+Spannungsbereich 0-700VAC/1000VDC auf Anfrage;32;;;7
+Wasserkühlung EPS/WC-60 kW;1;;;7
+Arbiträrer Waveplayer EPS/ACS-WAVE 3;29;;;6
+Frequenz 100Hz/120Hz/200Hz/240Hz/400Hz EPS/BV-xH;32;;;6
+Kalibrierung mit Protokoll EPS/2000B CAL;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;6
+Multifunktionsdisplay EPS/FC 4Q Monitor;28;;;6
+Multifunktionsdisplay EPS/FC FC 4Q Monitor;28;;;6
+Schutzabdeckung EPS/MP-SC;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;6
+Serielle Anschlussbox EPS/SCB 10360;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;6
+Serielle Anschlussbox EPS/SCB 10500;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;6
+Serielle Anschlussbox EPS/SCB 10750;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;6
+Serielle Anschlussbox EPS/SCB 11000;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;6
+Serielle Anschlussbox EPS/SCB 11500;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;5
+Spannungsbereich 0-700VAC/1000VDC EPS/ACS-XHV;32;;;5
+"19"" Rack EPS/S1600-R";6;;;4
+By-pass Schalter EPS/S1600-BP;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;4
+DC Eingang 250-750V EPS/M-DC;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;4
+Eingangskontrolle EPS/F.EI;33;;;4
+Fernbedienung EPS/S-CR-21 Plus;;14;Fernbedienung = externe Bedieneinheit?;4
+Kalibrierung mit Protokoll EPS/2000B Triple CAL;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;4
+NOT AUS Abschaltung EPS/HPE-NA;;41 40;Not-Aus = externe Abschaltung (41) oder Ein/Aus (40)?;4
+Ohne manuelle Bedienung EPS/M-ATE;54;;;4
+Betriebsart Simulator EPS/(M)TSDCR-SIM;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;3
+DC Eingang 250-750V EPS/MP-DC;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;3
+Erdschlussüberwachung DC-Ausgang EPS/(M)TSDCR-ISO;37;;;3
+Kalibrierung EPS/EL 3000 CAL;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;3
+Schnittstellenmodul LAN/Analog EPS/IF KE4;9 11;;;3
+Umschaltung Simulator/Tester  EPS/(M)TSDCR-SW;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;3
+DC Schütze für Trennung unter Last (M)TSDCR-CONT;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;2
+Device Net Schnittstelle EPS/IF-AB DN;12;;;2
+Extra Ausgangsfrequenz 45-Hz-EPS/V-500H;32;;;2
+Gateway Umsetzer EPS/HC IF-C-RB;16;;;2
+Lastmodul EPS/R13800;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;2
+Montageplatte EPS/HP MP;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;2
+Montageplatte für den Einbau EPS/HC MP;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;2
+Schnittstelle Ethernet 2 EPS/IF-AB-ETH2P;9;;;2
+Schnittstelle ProfiNET EPS/IF-AB PN1/2P;12;;;2
+Schutzdiode 1000V/1000A EPS/(M)TSDCR-DIODE;60;;;2
+Serielle Anschlussbox EPS/SCB 12000;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;2
+"19"" Ausführung EPS/F..19";;2 4;"19""-Ausführung: Einbaurahmen (2) oder Halter (4)?";1
+"19"" Einbaurahmen für 2 Geräte EPS/5000-RM1";2;;;1
+"19"" Montage";;2 4;"19""-Ausführung: Einbaurahmen (2) oder Halter (4)?";1
+Anlasskurve 12V programmiert EPS/MPKFZ12;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;1
+Ansteuerung <= 6 Quellen EPS/HC SW;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;1
+Arbiträrer Waveplayer EPS/ACS-WAVE;29;;;1
+Ausgangsfehleralarm EPS/F..OF;32;;;1
+Ausgangsfrequenz 40-400 Hz EPS/CO FR4;32;;;1
+Ausgangsfrequenz 400Hz EPS/FC x400x;32;;;1
+Ausgangsfrequenz 50/60 Hz EPS/B-FRxx;32;;;1
+Ausgangsfrequenz: 50 Hz;32;;;1
+Ausgangsspannung 110V;32;;;1
+Ausgangsspannung 120V;32;;;1
+Autotrafo am Ausgang EPS/BB-xxAU;;32;Autotrafo am Ausgang = Ausgangs-Option?;1
+CAN Open Schnittstelle EPS/IF-AB-CANO;8;;;1
+Chassis-Ausführung;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;1
+Chassismontage;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;1
+EPS/HC CB Leistungsschalter;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;1
+Eingangsfrequenz: 60 Hz;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;1
+Eingangsspannung 208V +-10%, L-L, EPS/ELR-US;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;1
+Eingangsspannung 208V EPS/PS/I/E9000-US;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;1
+Eingangsspannung 342-528VAC EPS/WR;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;1
+Erweiterte Garantie 3 / 5 Jahre EPS/G;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;1
+Erweiterter Temperaturbereich EPS/F..CT3;38;;;1
+Galvanische Trennung EPS/F..FO;46;;;1
+Garantieverlängerung 3 / 5 Jahre EPS/Gx;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;1
+Garantieverlängerung 3/5 Jahre EPS/HP-G3/G5;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;1
+Gegenstecker E/PS H15;22;;;1
+Hand/Auto-Umschaltung EPS/HC HA;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;1
+Kalibrierung EPS/5000-CAL;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;1
+Kalibrierung mit Protokoll EPS/10000 CAL;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;1
+Kalibrierung mit Protokoll EPS/8000 CAL;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;1
+Kalibrierung mit Protokoll EPS/EL 3000 CAL;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;1
+Kalibrierung mit Protokoll EPS/EL CAL;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;1
+Lastmodul EPS/R1200;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;1
+Lastmodul EPS/R1600;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;1
+Lastmodul EPS/R2200;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;1
+Lastmodul EPS/R2400;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;1
+Lastmodul EPS/R3000;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;1
+Lastmodul EPS/R400;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;1
+Lastmodul EPS/R4600;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;1
+Lastmodul EPS/R4800;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;1
+Lastmodul EPS/R6000;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;1
+Lastmodul EPS/R6600;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;1
+Lastmodul EPS/R800;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;1
+Lastmodul EPS/R9000;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;1
+Multi-Timerfunktion EPS/HC MC;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;1
+NOT AUS Abschaltung EPS/HP-NA;;41 40;Not-Aus = externe Abschaltung (41) oder Ein/Aus (40)?;1
+Netzüberwachungsmodul EPS/ELR ENS 2 (BISI);53;;;1
+Ohne Frontplatte;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;1
+Polwender EPS/HP-PR;;65;Polwender = Umpolerfunktion?;1
+Potentiometer Ausgangsspannung EPS/CO POV;39;;;1
+SD Speicherkartenslot EPSv-SD;61;;;1
+Sicherheitsabdeckung EPS/HP-SC;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;1
+Sicherheitsadapter EPS/5000-SA;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;1
+Steuereingang deaktivieren EPS/F..RS/CI (24V);41;;;1
+Timerfunktion Abschaltung EPS/HC T;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;1
+Tropenschutz EPS/F..CC;3;;;1
+UK-Netzstecker EPS/UK;22;;;1
+USB Port Front EPS/HP USB Port;8;;;1
+USV-Ausführung;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;1
+Umpolerfunktion (nur < V) EPS/HC PC;65;;;1
+Weitere Optionen Avionik auf AnfrageErweiterter Te;;;kein Katalogeintrag – Chef: neue Option oder weglassen?;1

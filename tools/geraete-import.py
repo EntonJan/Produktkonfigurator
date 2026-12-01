@@ -29,6 +29,10 @@ from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+_oz = __import__("optionen-zuordnung")  # Optionstexte → Katalognummern
+OPTIONEN = _oz.tabelle_lesen()
+
 ZIEL = Path(__file__).resolve().parents[1] / "eps-produktkonfigurator" / "data" / "geraete.json"
 TYP = {"2": "ac_dc", "3": "e_load", "4": "ac_ac", "5": "dc_dc", "6": "dc_ac", "7": "charger"}
 AC_AUSGANG = ("ac_ac", "dc_ac")
@@ -297,6 +301,9 @@ def geraet(a: dict, typ: str, en: dict, weclapp_nr: int | None) -> dict | None:
 
     kuehl = attr.get("cooling", "")
     optionen = " ".join(g(f"_EPSOPTION{i}") for i in range(1, 7))
+    option_nrn = _oz.optionen_fuer([g(f"_EPSOPTION{i}") for i in range(1, 7)], OPTIONEN)
+    if option_nrn:
+        attr["option_numbers"] = option_nrn
     wasser = "ja" if kuehl == "water" or re.search(r"-WC\b", g("Bezeichnung")) else (
         "option" if kuehl == "water_cooling_option" or re.search(r"wasserkühlung|water.?cool", optionen, re.I) else "")
     name_de = (g("Bezeichnung") + " " + g("Zusatz")).strip()

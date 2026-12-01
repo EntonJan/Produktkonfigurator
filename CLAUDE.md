@@ -101,6 +101,11 @@ Weclapp = `80` + Kategorie-Ziffer (2 AC-DC, 3 E-Lasten, 4 AC-AC, 5 DC-DC, 6 DC-A
 UND-Verknüpfung mehrerer Nummern, exaktem Zahlenvergleich; eine Nummer außerhalb des Katalogs ergibt einen Hinweis
 und 0 Treffer. Schnittstellen sind teils gruppiert (Option 8 = USB/RS232/RS485/CAN/CANopen/Profibus/Modbus-TCP,
 Option 12 = Profinet/EtherCAT/DeviceNet); Entscheidung 18.11.2026: Schnittstellen werden im Konfigurator über die Optionsnummern gefiltert (Optionssuche), nicht über eigene Felder pro Schnittstelle; ein Filter „CAN“ trifft damit alle Geräte mit Option 8.
+Bis Weclapp: Optionsnummern je Gerät aus den SelectLine-Optionstexten (`_EPSOPTION1–6`) über die Zuordnungstabelle
+`tools/optionen-zuordnung.csv` (Text → Opt.-Nr.; nur Spalte „Opt.-Nr.“ zählt, „Vorschlag (unsicher)“ nicht; Handänderungen
+bleiben erhalten). Neue Texte: `python tools/optionen-zuordnung.py <…/Stammdaten-Export>`, danach `geraete-import.py`.
+Eine Option kann laut Datenblatt bei einem Gerätetyp vorkommen, für den es (noch) keinen 80x-Artikel gibt – die Nummer
+bleibt am Gerät, die fehlenden Artikel stehen in `Stammdaten-Export/Ergebnis/Optionen-je-Geraet_Zuordnung.xlsx`.
 
 ## Zweisprachigkeit
 Alle Bezeichnungen (Filter, Optionen, Gerätetypen) existieren als
