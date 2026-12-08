@@ -119,6 +119,14 @@ und das Ergebnis berichten. Tests: `node --test tests/*.test.js`, `php tests/eps
 Zeilenenden sind per `.gitattributes` auf LF festgelegt. Offene Punkte: `TODO.md`. Testdaten bleiben klar als Testdaten
 erkennbar (z. B. Testoptionen, offensichtlich ungültige Geräte). 
 
+## Weitergabe an Kollegen (ohne Docker)
+- `tools/portabel-bauen.py <php-…-nts-Win32-x64.zip> <wordpress-…-de_DE.zip> <sqlite-database-integration.zip>` →
+  `dist/EPS-Produktkonfigurator-portabel.zip`: PHP + WordPress (SQLite) + Plugin, `Start.bat` richtet beim ersten Start
+  ein und öffnet „Konfigurator Test“ (Auto-Login nur 127.0.0.1, Port 8090, Mails als .eml in `Anfragen/`).
+- `tools/offline-html.php [empfaenger]` → `dist/EPS-Produktkonfigurator_offline.html`: nur Kunden-Oberfläche als eine Datei,
+  Anfrage per mailto. PHP auf dem EPS-Rechner über Docker (siehe Arbeitsweise).
+- `dist/` ist in `.gitignore`.
+
 ## Gerätedaten (Quelle: Exportdateien, nicht der Shop)
 Aktualisieren: neuen SelectLine-Export nach `…\Stammdaten-Export` legen (Artikel.csv, Artikelfremdbezeichnung.csv),
 dann im Repo-Hauptordner `python tools/geraete-import.py "<…>\Stammdaten-Export"` → `data/geraete.json`.

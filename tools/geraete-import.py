@@ -299,11 +299,14 @@ def geraet(a: dict, typ: str, en: dict, weclapp_nr: int | None) -> dict | None:
     if modi:
         attr["operating_modes"] = modi
 
-    kuehl = attr.get("cooling", "")
     optionen = " ".join(g(f"_EPSOPTION{i}") for i in range(1, 7))
     option_nrn = _oz.optionen_fuer([g(f"_EPSOPTION{i}") for i in range(1, 7)], OPTIONEN)
     if option_nrn:
         attr["option_numbers"] = option_nrn
+    # Wasserkühlung als Option (Opt.-Nr. 1), im Feld Kühlung steht aber nur „Lüfter“ → Filterwert angleichen
+    if 1 in option_nrn and attr.get("cooling") == "fan":
+        attr["cooling"] = "water_cooling_option"
+    kuehl = attr.get("cooling", "")
     wasser = "ja" if kuehl == "water" or re.search(r"-WC\b", g("Bezeichnung")) else (
         "option" if kuehl == "water_cooling_option" or re.search(r"wasserkühlung|water.?cool", optionen, re.I) else "")
     name_de = (g("Bezeichnung") + " " + g("Zusatz")).strip()
