@@ -65,7 +65,8 @@
 .eps-k-card-foot a { color: var(--eps-k-accent); }
 .eps-k-sku { color: var(--eps-k-muted); font-family: ui-monospace, Consolas, monospace; }
 .eps-k-badge { float: right; font-size: .75em; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #e6f4ea; color: #1e6b34; }
-.eps-k-badge-larger { background: var(--eps-k-accent-soft); color: var(--eps-k-accent); }
+.eps-k-badge-larger,
+.eps-k-badge-autoranging { background: var(--eps-k-accent-soft); color: var(--eps-k-accent); }
 .eps-k-badge-system { background: #fff1de; color: var(--eps-k-warn); }
 .eps-k-empty { color: var(--eps-k-muted); }
 .eps-k-stand { color: var(--eps-k-muted); font-size: .8em; margin-top: 18px; }

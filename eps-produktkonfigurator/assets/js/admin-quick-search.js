@@ -9,6 +9,7 @@
 	var LABELS = {
 		exact: 'passt genau',
 		larger: 'passt (größer)',
+		autoranging: 'passt (Autoranging)',
 		parallel: '× parallel',
 		series: '× in Reihe',
 		system: 'Systemlösung auf Anfrage',
@@ -60,7 +61,7 @@
 		return registryLabel( parts[ 1 ] ) + ( option ? ' als Option' : ' nicht angegeben' );
 	}
 
-	function noteText( r ) {
+	function noteText( r, q ) {
 		return r.notes.map( function ( n ) {
 			var parts = n.split( ':' );
 			var keys = ( parts[ 1 ] || '' ).split( ',' ).map( function ( k ) {
@@ -73,6 +74,11 @@
 					return keys.join( ', ' ) + ' aus Typbezeichnung';
 				case 'below':
 					return keys.join( ', ' ) + ' etwas zu klein';
+				case 'autoranging':
+					// wie die EPS-Produktsuche: Arbeitspunkte bei der GEWÜNSCHTEN Spannung bzw. dem gewünschten Strom
+					return 'Autoranging, max. ' + fmt( +keys[ 0 ], 'W' ) + ': bei ' + fmt( q.voltage, 'V' ) + ' max. ' +
+						fmt( +keys[ 1 ], 'A' ) + ', bei ' + fmt( q.current, 'A' ) + ' max. ' + fmt( +keys[ 2 ], 'V' ) +
+						' – U und I nicht gleichzeitig voll';
 				case 'parallel_max':
 					return 'Parallelschaltung bis ' + parts[ 1 ] + ' Geräte';
 				case 'feature_unknown':
@@ -96,7 +102,7 @@
 		if ( q.power ) {
 			parts.push( 'P = ' + fmt( q.power, 'W' ) );
 		} else if ( q.voltage && q.current ) {
-			parts.push( 'P = U × I = ' + fmt( q.voltage * q.current, 'W' ) );
+			parts.push( 'P nicht angegeben (U × I = ' + fmt( q.voltage * q.current, 'W' ) + ', Autoranging zulässig)' );
 		}
 		if ( q.deviceType ) {
 			var label = ( window.epsDeviceTypeLabels || {} )[ q.deviceType ] || q.deviceType;
@@ -202,7 +208,7 @@
 				tr.appendChild( cell( texts.current || fmt( a.output_current, 'A' ) ) );
 				tr.appendChild( cell( texts.power || fmt( a.output_power, 'W' ) ) );
 				tr.appendChild( cell( reserveText( r ) ) );
-				tr.appendChild( cell( noteText( r ) ) );
+				tr.appendChild( cell( noteText( r, q ) ) );
 				var td = document.createElement( 'td' );
 				if ( m.pdf_url ) {
 					var link = document.createElement( 'a' );

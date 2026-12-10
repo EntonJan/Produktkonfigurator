@@ -10,6 +10,9 @@
  *                   (Wunsch +20 %, aufgerundet: bis 100 in der 1-2-5-Reihe,
  *                   darüber in 250er-Schritten – wie die Konfigurator-Filter)
  *  larger         – Gerät reicht, ist aber größer
+ *  autoranging    – ohne Leistungsangabe: U und I reichen einzeln, aber P < U × I
+ *                   (leistungsgeführter Ausgang, z. B. EA) – Hinweis mit dem
+ *                   tatsächlichen Arbeitspunkt
  *  parallel/series – reicht erst mit n Geräten (nur wenn laut Daten möglich)
  *  slightly_below – höchstens 10 % zu klein (nur intern)
  *
@@ -29,7 +32,7 @@
 }( typeof self !== 'undefined' ? self : this, function () {
 	'use strict';
 
-	var ORDER = { exact: 0, larger: 1, parallel: 2, series: 3, system: 2, slightly_below: 4 };
+	var ORDER = { exact: 0, larger: 1, autoranging: 1, parallel: 2, series: 3, system: 2, slightly_below: 4 };
 	var MAX_UNITS = 10;          // ohne Angabe in den Daten höchstens 10 Geräte parallel/in Reihe
 	var SLIGHTLY = 0.9;          // „knapp darunter“: mindestens 90 % des Bedarfs
 	var AC_TOLERANCE = 0.1;      // feste AC-Spannung: ±10 %
@@ -342,7 +345,7 @@
 			if ( fi !== null ) {
 				reserve.I = fi * ( category === 'parallel' ? units : 1 );
 			}
-			if ( fp !== null ) {
+			if ( fp !== null && category !== 'autoranging' ) { // P war nicht gefordert – nicht in die Reihung
 				reserve.P = fp * units;
 			}
 			var notes = features.slice();
@@ -370,6 +373,20 @@
 				( ! i || v.imax <= upperLimit( i ) + 1e-9 ) &&
 				( ! p || v.pmax <= upperLimit( p ) + 1e-9 );
 			return result( exact ? 'exact' : 'larger', 1 );
+		}
+
+		// Ohne Leistungsangabe ist U × I nur eine Annahme: leistungsgeführte Geräte (Autoranging) liefern U_max und
+		// I_max nicht gleichzeitig. Reichen U und I einzeln, bleibt das Gerät ein Treffer – mit Arbeitspunkt-Hinweis.
+		// Nur DC: AC-Quellen haben feste Stufen bzw. VA – dort bleibt U × I der Bedarf.
+		if ( ! q.power && ! isAc( d ) && u && i && fp !== null && fp < 1 && ok( fu ) && fi >= 1 ) {
+			var floor1 = function ( x ) { // Maximalwerte abrunden, nie zu viel versprechen
+				return Math.floor( x * 10 + 1e-9 ) / 10;
+			};
+			var iAtU = floor1( Math.min( v.imax, v.pmax / u ) );
+			var uAtI = floor1( Math.min( v.umax, v.pmax / i ) );
+			var ar = result( 'autoranging', 1, 'autoranging:' + v.pmax + ',' + iAtU + ',' + uAtI );
+			ar.pShare = fp;
+			return ar;
 		}
 
 		var limit = Math.min( m.parallel_max || opts.maxUnits || MAX_UNITS, opts.maxUnits || 64, 64 );
@@ -415,7 +432,7 @@
 				under -= Math.log( f );
 			}
 		} );
-		return [ ORDER[ r.category ], r.units, under, over ];
+		return [ ORDER[ r.category ], r.units, under, over, -( r.pShare || 1 ) ]; // Autoranging: mehr Leistung zuerst
 	}
 
 	function compareRank( a, b ) {
@@ -477,9 +494,9 @@
 		if ( q.current ) {
 			f.output_current = { from: q.current, to: upperLimit( q.current ) };
 		}
-		var p = powerNeeded( q );
-		if ( p ) {
-			f.output_power = { from: p, to: upperLimit( p ) };
+		// Leistung nur, wenn angegeben – U × I würde leistungsgeführte Geräte (Autoranging) ausfiltern
+		if ( q.power ) {
+			f.output_power = { from: q.power, to: upperLimit( q.power ) };
 		}
 		return f;
 	}

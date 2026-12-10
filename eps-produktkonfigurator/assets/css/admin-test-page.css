@@ -194,7 +194,8 @@
 .eps-qs-recognized { color: #50575e; }
 .eps-qs-results td { vertical-align: top; }
 .eps-qs-results tr.eps-qs-exact td:first-child { color: #1a7f37; font-weight: 600; }
-.eps-qs-results tr.eps-qs-larger td:first-child { color: #1b4f72; font-weight: 600; }
+.eps-qs-results tr.eps-qs-larger td:first-child,
+.eps-qs-results tr.eps-qs-autoranging td:first-child { color: #1b4f72; font-weight: 600; }
 .eps-qs-results tr.eps-qs-parallel td:first-child,
 .eps-qs-results tr.eps-qs-series td:first-child,
 .eps-qs-results tr.eps-qs-system td:first-child { color: #8e5a00; font-weight: 600; }
