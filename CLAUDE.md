@@ -69,7 +69,7 @@ Tests: `node --test tests/*.test.js`). Bewertung: exact (≤ Wunsch +20 %,
 gleiche Obergrenze wie die Filter), larger, parallel/series (nur wenn laut
 Daten möglich), slightly_below (−10 %, nur intern). Im Kundenmodus
 (`internal: false`) werden parallel/series zu „system“ (auf Anfrage),
-„slightly_below“ entfällt. Leistung zählt nur, wenn angegeben; ohne Angabe ist U × I keine Pflicht – reichen U und I einzeln, aber P < U × I, wird das Gerät „autoranging“ (leistungsgeführter Ausgang, z. B. EA; gleiche Stufe wie larger, Hinweis mit Arbeitspunkt); AC-Festspannungen
+„slightly_below“ entfällt. Leistung zählt nur, wenn angegeben; ohne Angabe ist U × I keine Pflicht – reichen U und I einzeln, aber P < U × I, wird das Gerät „autoranging“ (nur DC; leistungsgeführter Ausgang, z. B. EA; gleiche Stufe wie larger, bei Gleichstand mehr Leistung zuerst, Hinweis mit Arbeitspunkt). Abschaltbar: Option `autoranging: false` (Admin-Haken „Autoranging zulassen“, Kunden-Haken „Spannung und Strom werden gleichzeitig benötigt“ – nur sichtbar bei U und I ohne P; landet als Zusatz im Anfragetext) oder Freitext wie „Spannung und Strom gleichzeitig“/„kein Autoranging“ (`q.simultaneous`, eng gefasstes Muster = `_GLEICHZEITIG` in der Produktsuche) → P = U × I ist Pflicht; AC-Festspannungen
 müssen ±10 % passen. Zusatzkriterien im Freitext: Bauform (19 Zoll/Rack/HE/U, Desktop, Schrank, Einbau,
 DIN Rail, Tower → `form_factor`), bidirektional, Netzrückspeisung (`mains_regeneration`),
 wassergekühlt (`meta.water` ja/option), Ausgangsfrequenz in Hz (`meta.f_fixed`,
@@ -78,7 +78,7 @@ wassergekühlt (`meta.water` ja/option), Ausgangsfrequenz in Hz (`meta.f_fixed`,
 EPS-Produktsuche: `tests/gemeinsame-suchfaelle.json` (in beiden Repos identisch halten;
 Node-Test wandelt die Testgeräte über `tools/shop-import.py --json` um).
 „In Filter übernehmen“ setzt Gerätetyp + Regler
-(Spannung cover = U, Strom/Leistung within [Wunsch, Obergrenze]; Leistung nur, wenn angegeben) nur auf
+(Spannung cover = U, Strom/Leistung within [Wunsch, Obergrenze]; Leistung nur, wenn angegeben oder U und I gleichzeitig verlangt) nur auf
 ausdrücklichen Klick.
 
 ## Anfragen (EPS-Anfrage, Format 1)

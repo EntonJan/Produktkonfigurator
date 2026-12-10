@@ -598,6 +598,10 @@ class EPS_Admin_Test_Page {
 					<input type="checkbox" id="eps-qs-internal" checked="checked" />
 					<?php esc_html_e( 'Interne Ansicht (knapp darunter, Hinweise, Parallel-Anzahl)', 'eps-produktkonfigurator' ); ?>
 				</label>
+				<label class="eps-qs-option" title="<?php esc_attr_e( 'Aus: Spannung und Strom werden gleichzeitig verlangt (P = U × I), leistungsgeführte Geräte fallen ohne Leistungsangabe weg.', 'eps-produktkonfigurator' ); ?>">
+					<input type="checkbox" id="eps-qs-autoranging" checked="checked" />
+					<?php esc_html_e( 'Autoranging zulassen', 'eps-produktkonfigurator' ); ?>
+				</label>
 				<button type="button" class="button" id="eps-qs-apply" disabled="disabled">
 					<?php esc_html_e( 'In Filter übernehmen', 'eps-produktkonfigurator' ); ?>
 				</button>

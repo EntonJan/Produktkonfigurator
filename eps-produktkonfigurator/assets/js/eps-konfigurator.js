@@ -25,6 +25,9 @@
 			qsNone: 'Keine Werte erkannt – bitte mit Einheit eingeben, z. B. „48 V 20 A“.',
 			qsCount: '{n} passende Geräte, die besten zuerst:',
 			qsApply: 'Als Filter übernehmen',
+			qsSimultaneous: 'Spannung und Strom werden gleichzeitig benötigt',
+			qsSimultaneousHint: 'Ohne Haken zeigen wir auch Geräte mit flexiblem Ausgang (Autoranging): volle Spannung und voller Strom, aber nicht beides zugleich – oft günstiger.',
+			qsSimultaneousText: 'Spannung und Strom gleichzeitig benötigt',
 			qsNoType: 'Bitte wählen Sie noch den Gerätetyp – die Werte sind schon eingetragen.',
 			step1: 'Welchen Gerätetyp suchen Sie?',
 			devices: '{n} Geräte',
@@ -91,6 +94,9 @@
 			qsNone: 'No values recognised – please include the unit, e.g. “48 V 20 A”.',
 			qsCount: '{n} matching devices, best first:',
 			qsApply: 'Use as filter',
+			qsSimultaneous: 'Voltage and current are needed at the same time',
+			qsSimultaneousHint: 'Unticked, we also show units with a flexible output (autoranging): full voltage and full current, but not both at once – often less expensive.',
+			qsSimultaneousText: 'voltage and current needed at the same time',
 			qsNoType: 'Please choose the device type – the values are already filled in.',
 			step1: 'Which type of device are you looking for?',
 			devices: '{n} devices',
@@ -225,6 +231,7 @@
 		this.type = '';
 		this.raw = {};        // Eingaben je Filter-Key, bleiben bei Typ- und Sprachwechsel erhalten
 		this.qsText = '';
+		this.qsSimultaneous = false; // Haken „Spannung und Strom gleichzeitig“ → kein Autoranging
 		this.limit = PAGE;
 		this.fields = {};     // DOM-Referenzen der aktuell angezeigten Filter
 		this.view = 'search'; // search | basket | form | done
@@ -804,7 +811,14 @@
 				filter[ key ] = s.values;
 			}
 		} );
-		return { text: this.qsText.trim(), geraetetyp: this.type, filter: filter };
+		var text = this.qsText.trim();
+		// Haken „gleichzeitig“ in den Anfragetext – die EPS-Produktsuche erkennt ihn daran (kein Autoranging).
+		// Nur wenn der Haken gerade sichtbar ist (U und I ohne P), sonst ginge ein verdeckter Zustand mit.
+		var sq = text ? window.EPSQuickSearch.parseQuery( text ) : null;
+		if ( sq && this.qsSimultaneous && sq.voltage && sq.current && ! sq.power && ! sq.simultaneous ) {
+			text += ' – ' + this.t( 'qsSimultaneousText' );
+		}
+		return { text: text, geraetetyp: this.type, filter: filter };
 	};
 
 	App.prototype.renderForm = function () {
@@ -967,11 +981,23 @@
 				out.appendChild( el( 'p', { class: 'eps-k-help', text: self.t( 'qsNone' ) } ) );
 				return;
 			}
-			var results = QS.search( self.devices, q, { internal: false } );
+			var qsOpts = { internal: false, autoranging: ! self.qsSimultaneous };
+			// Haken nur anbieten, wenn er etwas ändert: U und I angegeben, aber keine Leistung
+			if ( q.voltage && q.current && ! q.power && ! q.simultaneous ) {
+				out.appendChild( el( 'label', { class: 'eps-k-check eps-k-qs-sim', title: self.t( 'qsSimultaneousHint' ) }, [
+					el( 'input', { type: 'checkbox', checked: self.qsSimultaneous, onchange: function ( e ) {
+						self.qsSimultaneous = e.target.checked;
+						run();
+					} } ),
+					' ' + self.t( 'qsSimultaneous' )
+				] ) );
+				out.appendChild( el( 'div', { class: 'eps-k-help', text: self.t( 'qsSimultaneousHint' ) } ) );
+			}
+			var results = QS.search( self.devices, q, qsOpts );
 			out.appendChild( el( 'div', { class: 'eps-k-qs-head' }, [
 				el( 'span', { text: results.length ? self.t( 'qsCount', { n: results.length } ) : self.t( 'resultsNone' ) } ),
 				el( 'button', { type: 'button', class: 'eps-k-btn', text: self.t( 'qsApply' ), onclick: function () {
-					self.applyQuickSearch( q );
+					self.applyQuickSearch( q, qsOpts );
 				} } )
 			] ) );
 			if ( results.length ) {
@@ -1004,9 +1030,9 @@
 	};
 
 	/** Nur auf Klick: Gerätetyp + Spannung/Strom/Leistung aus der Schnellsuche eintragen. */
-	App.prototype.applyQuickSearch = function ( q ) {
+	App.prototype.applyQuickSearch = function ( q, opts ) {
 		var self = this;
-		var values = window.EPSQuickSearch.toFilterValues( q );
+		var values = window.EPSQuickSearch.toFilterValues( q, opts );
 		if ( values.device_type ) {
 			this.type = values.device_type;
 		}

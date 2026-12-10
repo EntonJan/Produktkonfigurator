@@ -94,7 +94,8 @@
 	function parseQuery( text ) {
 		var q = { text: String( text || '' ), voltage: null, current: null, power: null,
 			deviceType: '', load: false, source: false, output: '',
-			formFactor: '', bidirectional: false, regeneration: false, water: false, frequencies: [] };
+			formFactor: '', bidirectional: false, regeneration: false, water: false, frequencies: [],
+			simultaneous: false };
 		var m;
 		TOKEN.lastIndex = 0;
 		while ( ( m = TOKEN.exec( q.text ) ) !== null ) {
@@ -140,6 +141,34 @@
 		return q;
 	}
 
+	/**
+	 * „U und I gleichzeitig“ (kein Autoranging) – bewusst eng gefasst, ein „gleichzeitig“ irgendwo im Text reicht
+	 * nicht. Gleiches Muster wie _GLEICHZEITIG in der EPS-Produktsuche (suche.py).
+	 */
+	var SIMULTANEOUS = new RegExp( [
+		'(?:spannung|\\bu|strom|\\bi)\\s*(?:und|&|/|\\+)\\s*(?:strom|\\bi|spannung|\\bu)\\b\\s*(?:[^\\s,.;:]+\\s+){0,2}gleichzeitig',
+		'gleichzeitig\\s+(?:[^\\s,.;:]+\\s+){0,2}(?:spannung|\\bu|strom|\\bi)\\s*(?:und|&|/|\\+)\\s*(?:strom|\\bi|spannung|\\bu)\\b',
+		'(?:voltage|current)\\s+and\\s+(?:current|voltage)\\s+(?:[^\\s,.;:]+\\s+){0,2}(?:at the same time|simultaneously)',
+		'simultaneous(?:ly)?\\s+(?:full\\s+)?(?:voltage|current)\\s+and\\s+(?:current|voltage)',
+		'\\d\\s*[mk]?(?:v|a)\\b\\s*(?:und|&|/|\\+|and)\\s*(?:\\d+(?:[.,]\\d+)?\\s*[-–]\\s*)?\\d+(?:[.,]\\d+)?\\s*[mk]?(?:a|v)\\b\\s*' +
+			'(?:[^\\s,.;:]+\\s+){0,2}(?:gleichzeitig|at the same time|simultaneously)',
+		'\\b(?:kein|keine|ohne|no|without)\\s+auto-?ranging'
+	].join( '|' ), 'g' );
+
+	/** Treffer von SIMULTANEOUS, aber nicht verneint („nicht gleichzeitig“) und nicht als Wahl („mit oder ohne“). */
+	function simultaneousIn( t ) {
+		var m;
+		SIMULTANEOUS.lastIndex = 0;
+		while ( ( m = SIMULTANEOUS.exec( t ) ) !== null ) {
+			var before = t.slice( Math.max( 0, m.index - 12 ), m.index );
+			if ( ! /(^|[^a-zäöüß])(nicht|not)([^a-zäöüß]|$)/.test( m[ 0 ] ) &&
+				! /(^|[^a-zäöüß])(nicht|not|oder|or)\s+$/.test( before ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** Zusatzkriterien: Bauform, bidirektional, Netzrückspeisung, Wasserkühlung, Ausgangsfrequenz. */
 	function parseFeatures( q, t ) {
 		for ( var f = 0; f < FORM_FACTORS.length; f++ ) {
@@ -151,6 +180,7 @@
 		q.bidirectional = /bi-?direktional|bidirectional/.test( t );
 		q.regeneration = /rückspeis|ruckspeis|regenerativ|regenerative|energy recovery/.test( t );
 		q.water = /wassergek(ü|ue)hlt|wasserk(ü|ue)hlung|water.?cool|(^|[^a-z])wc([^a-z]|$)/.test( t );
+		q.simultaneous = simultaneousIn( t );
 		var hz = /(\d+(?:[.,]\d+)?)\s*hz(?![a-z])/g;
 		var m;
 		while ( ( m = hz.exec( t ) ) !== null ) {
@@ -378,7 +408,7 @@
 		// Ohne Leistungsangabe ist U × I nur eine Annahme: leistungsgeführte Geräte (Autoranging) liefern U_max und
 		// I_max nicht gleichzeitig. Reichen U und I einzeln, bleibt das Gerät ein Treffer – mit Arbeitspunkt-Hinweis.
 		// Nur DC: AC-Quellen haben feste Stufen bzw. VA – dort bleibt U × I der Bedarf.
-		if ( ! q.power && ! isAc( d ) && u && i && fp !== null && fp < 1 && ok( fu ) && fi >= 1 ) {
+		if ( ! q.power && ! q.simultaneous && opts.autoranging !== false && ! isAc( d ) && u && i && fp !== null && fp < 1 && ok( fu ) && fi >= 1 ) {
 			var floor1 = function ( x ) { // Maximalwerte abrunden, nie zu viel versprechen
 				return Math.floor( x * 10 + 1e-9 ) / 10;
 			};
@@ -451,7 +481,8 @@
 	 *
 	 * @param {Object[]} devices
 	 * @param {Object|string} query  parseQuery()-Ergebnis oder Freitext
-	 * @param {Object=} opts { internal: boolean (Standard true), maxUnits: number }
+	 * @param {Object=} opts { internal: boolean (Standard true), maxUnits: number,
+	 *                        autoranging: boolean (Standard true; false = U und I gleichzeitig, P = U × I Pflicht) }
 	 */
 	function search( devices, query, opts ) {
 		opts = opts || {};
@@ -482,7 +513,7 @@
 	 * Spannung „cover“ (Gerät muss U abdecken), Strom/Leistung „within“
 	 * [Wunsch, Obergrenze] – dieselbe +20-%-Regel wie die Schnellsuche.
 	 */
-	function toFilterValues( query ) {
+	function toFilterValues( query, opts ) {
 		var q = typeof query === 'string' ? parseQuery( query ) : query;
 		var f = {};
 		if ( q.deviceType ) {
@@ -497,6 +528,9 @@
 		// Leistung nur, wenn angegeben – U × I würde leistungsgeführte Geräte (Autoranging) ausfiltern
 		if ( q.power ) {
 			f.output_power = { from: q.power, to: upperLimit( q.power ) };
+		} else if ( q.voltage && q.current && ( q.simultaneous || ( opts && opts.autoranging === false ) ) ) {
+			var ui = q.voltage * q.current; // U und I gleichzeitig verlangt → P = U × I
+			f.output_power = { from: ui, to: upperLimit( ui ) };
 		}
 		return f;
 	}

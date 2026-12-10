@@ -50,6 +50,7 @@
 .eps-k-num { width: 6.5em; }
 .eps-k-select, .eps-k-text { width: 100%; }
 .eps-k-check { display: block; margin: 3px 0; cursor: pointer; }
+.eps-k-qs-sim { margin-top: 8px; }
 .eps-k-check input:disabled { cursor: default; }
 .eps-k-check:has(input:disabled) { color: #9aa3ad; }
 .eps-k-count { color: var(--eps-k-muted); font-size: .85em; }

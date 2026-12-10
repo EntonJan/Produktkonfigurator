@@ -204,7 +204,7 @@ class EPS_Frontend {
 				'kunde'        => $kunde,
 				'positionen'   => $positionen,
 				'suche'        => array(
-					'text'       => substr( sanitize_text_field( (string) ( $p['suche']['text'] ?? '' ) ), 0, 200 ),
+					'text'       => mb_substr( sanitize_text_field( (string) ( $p['suche']['text'] ?? '' ) ), 0, 200, 'UTF-8' ), // nach Zeichen, nicht Bytes
 					'geraetetyp' => isset( $registry['device_type']['options'][ $typ ] ) ? $typ : '',
 					'filter'     => $filter,
 				),

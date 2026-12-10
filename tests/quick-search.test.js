@@ -120,3 +120,24 @@ test( 'Tausenderpunkt und Dezimalkomma', () => {
 	assert.equal( QS.parseQuery( '0.500 V' ).voltage, 0.5 );
 	assert.equal( QS.parseQuery( '12.000 V' ).voltage, 12000 );
 } );
+
+test( 'Autoranging: Schalter aus bzw. „Spannung und Strom gleichzeitig“ → P = U × I Pflicht', () => {
+	const ar = QS.search( devices, 'Netzgerät 80V 1000A' );
+	assert.ok( ar.some( ( x ) => x.category === 'autoranging' ) );
+	const aus = QS.search( devices, 'Netzgerät 80V 1000A', { autoranging: false } );
+	assert.ok( aus.length > 0 && aus.every( ( x ) => x.category !== 'autoranging' ) );
+	const text = QS.search( devices, 'Netzgerät 80V 1000A, Spannung und Strom gleichzeitig' );
+	assert.deepEqual( text.map( ( x ) => x.category ), aus.map( ( x ) => x.category ) );
+	assert.equal( QS.parseQuery( 'Bitte gleichzeitig Kalibrierung anbieten, 80V 1000A' ).simultaneous, false );
+	assert.equal( QS.parseQuery( '80 V / 1000 A gleichzeitig' ).simultaneous, true );
+	assert.equal( QS.parseQuery( 'voltage and current needed at the same time 80V 1000A' ).simultaneous, true );
+	assert.equal( QS.parseQuery( '0-80 V und 0-1000 A gleichzeitig' ).simultaneous, true );
+	for ( const t of [ 'Spannung und Strom bitte nicht gleichzeitig, 80V 1000A', 'mit oder ohne Autoranging, 80V 1000A',
+		'voltage and current not at the same time 80V 1000A', 'techno autoranging 80V' ] ) {
+		assert.equal( QS.parseQuery( t ).simultaneous, false, t );
+	}
+	// Filterwerte: Leistung nur bei Angabe oder wenn gleichzeitig verlangt
+	assert.equal( QS.toFilterValues( '80V 1000A' ).output_power, undefined );
+	assert.deepEqual( QS.toFilterValues( '80V 1000A', { autoranging: false } ).output_power, { from: 80000, to: 96000 } );
+	assert.deepEqual( QS.toFilterValues( '80V 1000A kein Autoranging' ).output_power, { from: 80000, to: 96000 } );
+} );

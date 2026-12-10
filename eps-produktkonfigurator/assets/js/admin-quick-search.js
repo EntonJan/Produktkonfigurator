@@ -91,7 +91,7 @@
 		} ).join( '; ' );
 	}
 
-	function recognizedText( q ) {
+	function recognizedText( q, arOn ) {
 		var parts = [];
 		if ( q.voltage ) {
 			parts.push( 'U = ' + fmt( q.voltage, 'V' ) );
@@ -101,6 +101,8 @@
 		}
 		if ( q.power ) {
 			parts.push( 'P = ' + fmt( q.power, 'W' ) );
+		} else if ( q.voltage && q.current && ( q.simultaneous || arOn === false ) ) {
+			parts.push( 'P = U × I = ' + fmt( q.voltage * q.current, 'W' ) + ' (U und I gleichzeitig)' );
 		} else if ( q.voltage && q.current ) {
 			parts.push( 'P nicht angegeben (U × I = ' + fmt( q.voltage * q.current, 'W' ) + ', Autoranging zulässig)' );
 		}
@@ -162,6 +164,10 @@
 			return;
 		}
 		var internal = document.getElementById( 'eps-qs-internal' );
+		var autoranging = document.getElementById( 'eps-qs-autoranging' );
+		var arOn = function () {
+			return ! autoranging || autoranging.checked;
+		};
 		var apply = document.getElementById( 'eps-qs-apply' );
 		var recognized = document.getElementById( 'eps-qs-recognized' );
 		var table = document.getElementById( 'eps-qs-results' );
@@ -185,12 +191,12 @@
 				table.hidden = true;
 				return;
 			}
-			var results = QS.search( window.epsDevices || [], q, { internal: internal.checked } );
+			var results = QS.search( window.epsDevices || [], q, { internal: internal.checked, autoranging: arOn() } );
 			var counts = {};
 			results.forEach( function ( r ) {
 				counts[ r.category ] = ( counts[ r.category ] || 0 ) + 1;
 			} );
-			recognized.textContent = recognizedText( q ) + ' → ' + results.length + ' Treffer' +
+			recognized.textContent = recognizedText( q, arOn() ) + ' → ' + results.length + ' Treffer' +
 				( counts.exact ? ', ' + counts.exact + ' passen genau' : '' );
 			table.hidden = results.length === 0;
 			results.slice( 0, MAX_ROWS ).forEach( function ( r ) {
@@ -230,8 +236,11 @@
 
 		input.addEventListener( 'input', run );
 		internal.addEventListener( 'change', run );
+		if ( autoranging ) {
+			autoranging.addEventListener( 'change', run );
+		}
 		apply.addEventListener( 'click', function () {
-			window.location.href = filterUrl( QS.toFilterValues( input.value ) );
+			window.location.href = filterUrl( QS.toFilterValues( input.value, { autoranging: arOn() } ) );
 		} );
 		input.addEventListener( 'keydown', function ( e ) {
 			if ( e.key === 'Enter' && ! apply.disabled ) {
